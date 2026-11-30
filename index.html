@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>O SISTEMA — Solo Leveling Fitness & Tap RPG</title>
+
+  <!-- Configuração PWA para GitHub Pages -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#050b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fontes: Orbitron (HUD/Títulos), Rajdhani (Números/Tech), Inter (Leitura) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            sysBg: '#050b14',
+            sysCyan: '#00e5ff',
+            sysViolet: '#a855f7',
+            sysRed: '#ef4444',
+            sysGold: '#fbbf24',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================
+       ESTÉTICA HOLOGRÁFICA "O SISTEMA"
+       ========================================= */
+    :root {
+      --sys-bg: #050b14;
+      --sys-cyan: #00e5ff;
+      --sys-violet: #a855f7;
+      --sys-red: #ef4444;
+    }
+
+    body {
+      background-color: var(--sys-bg);
+      color: #e6f4ff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 85% 92%, rgba(168, 85, 247, 0.13) 0%, transparent 48%),
+        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+      background-attachment: fixed;
+    }
+
+    /* Scanline sutil sobre a tela */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 229, 255, 0.018) 0px,
+        rgba(0, 229, 255, 0.018) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+    }
+
+    /* Tema global em Alerta de Penalidade */
+    body.penalty-mode {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.25) 0%, transparent 58%),
+        linear-gradient(rgba(239, 68, 68, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 68, 68, 0.05) 1px, transparent 1px);
+    }
+
+    .sys-card {
+      background: linear-gradient(180deg, rgba(9, 21, 42, 0.88) 0%, rgba(5, 11, 20, 0.94) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.34);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.08), inset 0 0 16px rgba(0, 229, 255, 0.04);
+      position: relative;
+      z-index: 2;
+    }
+
+    .sys-card::before,
+    .sys-card::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .sys-card::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--sys-cyan);
+      border-left: 2px solid var(--sys-cyan);
+      border-top-left-radius: 0.75rem;
+    }
+    .sys-card::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--sys-violet);
+      border-right: 2px solid var(--sys-violet);
+      border-bottom-right-radius: 0.75rem;
+    }
+
+    .sys-card-danger {
+      background: linear-gradient(180deg, rgba(50, 9, 20, 0.92) 0%, rgba(20, 4, 10, 0.96) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.78);
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.25), inset 0 0 18px rgba(239, 68, 68, 0.1);
+      position: relative;
+      z-index: 2;
+    }
+
+    .glow-cyan   { text-shadow: 0 0 10px rgba(0, 229, 255, 0.75), 0 0 22px rgba(0, 229, 255, 0.35); }
+    .glow-violet { text-shadow: 0 0 10px rgba(168, 85, 247, 0.75), 0 0 22px rgba(168, 85, 247, 0.35); }
+    .glow-red    { text-shadow: 0 0 10px rgba(239, 68, 68, 0.85), 0 0 22px rgba(239, 68, 68, 0.45); }
+    .glow-gold   { text-shadow: 0 0 10px rgba(251, 191, 36, 0.8), 0 0 20px rgba(251, 191, 36, 0.4); }
+
+    .sys-btn {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2) 0%, rgba(168, 85, 247, 0.34) 100%);
+      border: 1px solid rgba(0, 229, 255, 0.65);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.22);
+      transition: all 0.16s ease;
+    }
+    .sys-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.34) 0%, rgba(168, 85, 247, 0.5) 100%);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
+    }
+    .sys-btn:active:not(:disabled) { transform: scale(0.97); }
+
+    .sys-btn-danger {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.3) 0%, rgba(153, 27, 27, 0.55) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.9);
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+      transition: all 0.16s ease;
+    }
+    .sys-btn-danger:active:not(:disabled) { transform: scale(0.97); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeSlideUp 0.24s ease-out forwards; }
+
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); border-color: rgba(239, 68, 68, 0.65); }
+      50% { box-shadow: 0 0 32px rgba(239, 68, 68, 0.9); border-color: rgba(239, 68, 68, 1); }
+    }
+    .pulse-danger { animation: dangerPulse 1.4s infinite; }
+
+    @keyframes alarmFlash {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.5), inset 0 0 25px rgba(0, 229, 255, 0.18); border-color: rgba(0, 229, 255, 0.9); }
+      50% { box-shadow: 0 0 45px rgba(168, 85, 247, 0.9), inset 0 0 35px rgba(168, 85, 247, 0.3); border-color: rgba(168, 85, 247, 1); }
+    }
+    .alarm-flash { animation: alarmFlash 1s infinite; }
+
+    /* Animações SVG de Exercícios */
+    @keyframes svgBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(13px); } }
+    @keyframes svgPushup { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+    @keyframes svgJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes svgPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    .anim-squat { animation: svgBob 1.7s ease-in-out infinite; }
+    .anim-pushup { animation: svgPushup 1.5s ease-in-out infinite; }
+    .anim-jump { animation: svgJump 0.85s ease-in-out infinite; }
+    .anim-muscle { animation: svgPulse 1.3s ease-in-out infinite; }
+
+    /* Canvas do Mini-Jogo */
+    #fireball-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    input, textarea, select { user-select: text; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050b14; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.35); border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10 selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- =========================================
+       NOTIFICAÇÕES FLUTUANTES (TOASTS)
+       ========================================= -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================
+       HUD PERSISTENTE SUPERIOR
+       ========================================= -->
+  <header class="sticky top-0 z-40 bg-[#050b14]/92 backdrop-blur-lg border-b border-cyan-500/30">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Esquerda: Rank + Nome + XP -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="hud-rank-badge" class="w-10 h-10 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 flex flex-col items-center justify-center shrink-0 shadow-[0_0_12px_rgba(0,229,255,0.35)]">
+            <span class="text-[8px] font-orbitron uppercase leading-none opacity-80">RANK</span>
+            <span id="hud-rank-letter" class="font-orbitron font-black text-lg leading-none">E</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <button onclick="openEditProfileModal()" class="font-orbitron font-bold text-xs sm:text-sm text-white truncate hover:text-cyan-300 transition flex items-center gap-1" title="Editar perfil">
+                <span id="hud-name">Caçador</span>
+                <span class="text-[10px] opacity-70">✏️</span>
+              </button>
+              <span id="hud-level" class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 font-orbitron font-bold text-[10px] text-cyan-300">NV.1</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="w-24 sm:w-32 h-2 rounded-full bg-slate-900 border border-cyan-500/35 overflow-hidden">
+                <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-sky-500 via-cyan-400 to-purple-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <span id="hud-xp-text" class="text-[10px] font-rajdhani font-bold text-slate-300 whitespace-nowrap">0/100 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Centro: Navegação Desktop (5 Abas) -->
+        <nav class="hidden lg:flex items-center gap-1">
+          <button onclick="switchTab('status')" data-tab="status" class="nav-btn px-3 py-2 rounded-xl font-rajdhani font-bold uppercase text-xs tracking-wider transition flex items-center gap-1">👤 Status</button>
+          <button onclick="switchTab('missions')" data-tab="missions" class="nav-btn px-3 py-2 rounded-xl font-rajdhani font-bold uppercase text-xs tracking-wider transition flex items-center gap-1">⚔️ Missão</button>
+          <button onclick="switchTab('dungeons')" data-tab="dungeons" class="nav-btn px-3 py-2 rounded-xl font-rajdhani font-bold uppercase text-xs tracking-wider transition flex items-center gap-1">🏰 Masmorra</button>
+          <button onclick="switchTab('arena')" data-tab="arena" class="nav-btn px-3 py-2 rounded-xl font-rajdhani font-bold uppercase text-xs tracking-wider transition flex items-center gap-1">🔥 Arena</button>
+          <button onclick="switchTab('alarms')" data-tab="alarms" class="nav-btn px-3 py-2 rounded-xl font-rajdhani font-bold uppercase text-xs tracking-wider transition flex items-center gap-1">⏰ Alarmes</button>
+        </nav>
+
+        <!-- Direita: Status Rápido & Som -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="hud-penalty-pill" onclick="switchTab('missions')" class="hidden cursor-pointer px-2 py-1 rounded-lg bg-red-500/25 border border-red-500 text-red-200 font-orbitron text-[9px] font-bold animate-pulse">
+            🚨 PENALIDADE
+          </span>
+          <button id="hud-points-pill" onclick="switchTab('status')" class="hidden px-2 py-1 rounded-lg bg-purple-500/25 border border-purple-400 text-purple-200 font-rajdhani font-bold text-xs animate-pulse">
+            +<span id="hud-points-num">0</span> PTS
+          </button>
+          <span id="hud-streak-pill" class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 font-rajdhani font-bold text-xs">
+            🔥 0d
+          </span>
+          <button onclick="toggleSound()" id="sound-toggle-btn" class="w-8 h-8 rounded-lg border border-cyan-500/35 bg-cyan-500/10 flex items-center justify-center text-sm hover:bg-cyan-500/20" aria-label="Alternar som">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegação Tablet -->
+      <nav class="hidden md:flex lg:hidden items-center justify-center gap-1.5 mt-2 pt-2 border-t border-cyan-500/20">
+        <button onclick="switchTab('status')" data-tab="status" class="nav-btn px-3 py-1.5 rounded-lg font-rajdhani font-bold uppercase text-xs transition">👤 Status</button>
+        <button onclick="switchTab('missions')" data-tab="missions" class="nav-btn px-3 py-1.5 rounded-lg font-rajdhani font-bold uppercase text-xs transition">⚔️ Missão</button>
+        <button onclick="switchTab('dungeons')" data-tab="dungeons" class="nav-btn px-3 py-1.5 rounded-lg font-rajdhani font-bold uppercase text-xs transition">🏰 Masmorras</button>
+        <button onclick="switchTab('arena')" data-tab="arena" class="nav-btn px-3 py-1.5 rounded-lg font-rajdhani font-bold uppercase text-xs transition">🔥 Arena</button>
+        <button onclick="switchTab('alarms')" data-tab="alarms" class="nav-btn px-3 py-1.5 rounded-lg font-rajdhani font-bold uppercase text-xs transition">⏰ Alarmes</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================
+       CONTEÚDO PRINCIPAL (5 ABAS)
+       ========================================= -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4 relative z-10">
+
+    <!-- Alerta Global de Penalidade -->
+    <div id="global-penalty-alert" class="hidden sys-card-danger pulse-danger rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span class="text-xl leading-none">🚨</span>
+        <div>
+          <p class="font-orbitron font-bold text-xs sm:text-sm text-red-400 glow-red uppercase">ZONA DE PENALIDADE ATIVA — DEBUFF -30% NA ARENA</p>
+          <p class="text-xs text-red-100/90 mt-0.5">Masmorras HIIT bloqueadas! Complete a missão de sobrevivência para remover a penalidade.</p>
+        </div>
+      </div>
+      <button onclick="openPenaltyModal()" class="sys-btn-danger px-4 py-2 rounded-xl font-orbitron font-bold text-[11px] uppercase text-white whitespace-nowrap shrink-0">
+        ⚔️ Cumprir Sobrevivência
+      </button>
+    </div>
+
+    <!-- ==================== ABA 1: STATUS & PESO ==================== -->
+    <section id="tab-status" class="tab-section space-y-4 animate-fade-in">
+      <!-- Resumo do Caçador -->
+      <div class="sys-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/25 pb-3 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <h2 class="font-orbitron text-xs sm:text-sm tracking-[0.2em] text-cyan-300 uppercase glow-cyan">Janela de Status Biométrico</h2>
+          </div>
+          <span id="status-title-pill" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-200 font-rajdhani font-bold text-xs uppercase tracking-wider">
+            Título: Despertado
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="rounded-xl bg-slate-900/75 border border-cyan-500/25 p-3">
+            <p class="text-[10px] font-rajdhani uppercase text-slate-400">Rank & Nível</p>
+            <p id="status-rank-lvl" class="font-orbitron font-black text-base sm:text-lg text-cyan-300 mt-0.5">RANK E • NV.1</p>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-amber-500/25 p-3">
+            <p class="text-[10px] font-rajdhani uppercase text-slate-400">Ofensiva</p>
+            <p id="status-streak" class="font-orbitron font-bold text-base sm:text-lg text-amber-300 mt-0.5">🔥 0 dias</p>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-emerald-500/25 p-3">
+            <p class="text-[10px] font-rajdhani uppercase text-slate-400">Missões Feitas</p>
+            <p id="status-quests" class="font-orbitron font-bold text-base sm:text-lg text-emerald-300 mt-0.5">0</p>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-purple-500/30 p-3">
+            <p class="text-[10px] font-rajdhani uppercase text-slate-400">Ouro / Troféus</p>
+            <p id="status-gold" class="font-orbitron font-bold text-base sm:text-lg text-purple-300 mt-0.5">🪙 0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Principal: Biometria/Peso + Atributos Decimais Realistas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Card Biométrico & Peso -->
+        <div class="sys-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-orbitron text-xs tracking-[0.18em] text-cyan-300 uppercase">Biometria & Perda de Peso</h3>
+                <p class="text-[11px] font-rajdhani text-slate-400">Cada 1 kg perdido gera bônus passivo: +0.080 AGI • +0.060 VIT • +0.040 RES</p>
+              </div>
+              <button onclick="openEditProfileModal()" class="text-xs font-rajdhani font-bold text-cyan-300 hover:underline shrink-0">Editar</button>
+            </div>
+
+            <!-- 4 KPIs Biométricos -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center mb-3">
+              <div class="rounded-xl bg-cyan-950/55 border border-cyan-400/50 p-2.5">
+                <p class="text-[10px] font-rajdhani uppercase text-cyan-300">Peso Atual</p>
+                <p id="bio-weight" class="font-orbitron font-bold text-sm sm:text-base text-white mt-0.5">108.0 kg</p>
+              </div>
+              <div class="rounded-xl bg-slate-900/75 border border-cyan-500/20 p-2.5">
+                <p class="text-[10px] font-rajdhani uppercase text-slate-400">Altura</p>
+                <p id="bio-height" class="font-orbitron font-bold text-sm sm:text-base text-slate-200 mt-0.5">1.73 m</p>
+              </div>
+              <div class="rounded-xl bg-slate-900/75 border border-purple-500/35 p-2.5">
+                <p class="text-[10px] font-rajdhani uppercase text-purple-300">IMC</p>
+                <p id="bio-imc" class="font-orbitron font-bold text-sm sm:text-base text-purple-200 mt-0.5">36.1</p>
+                <p id="bio-imc-label" class="text-[9px] font-rajdhani text-slate-400 leading-tight"></p>
+              </div>
+              <div class="rounded-xl bg-slate-900/75 border border-emerald-500/35 p-2.5">
+                <p class="text-[10px] font-rajdhani uppercase text-emerald-300">Meta</p>
+                <p id="bio-goal" class="font-orbitron font-bold text-sm sm:text-base text-emerald-300 mt-0.5">80.0 kg</p>
+              </div>
+            </div>
+
+            <!-- Barra de Progresso de Peso -->
+            <div class="mb-3">
+              <div class="flex justify-between text-xs font-rajdhani font-bold mb-1">
+                <span id="w-diff-label" class="text-slate-300">Progresso da Meta</span>
+                <span id="w-pct" class="text-emerald-300">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-900 border border-cyan-500/25 overflow-hidden">
+                <div id="w-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Gráfico SVG de Evolução -->
+            <div class="rounded-xl bg-slate-950/80 border border-cyan-500/20 p-2.5 mb-3">
+              <div class="flex justify-between items-center mb-1">
+                <p class="text-[10px] font-rajdhani uppercase text-slate-400">Evolução do Peso</p>
+                <span id="bio-record-badge" class="text-[10px] font-rajdhani text-emerald-300">Menor peso: 108.0 kg</span>
+              </div>
+              <div id="weight-chart-container" class="w-full h-20"></div>
+            </div>
+
+            <!-- Formulário Registrar Peso -->
+            <form onsubmit="handleLogWeight(event)" class="flex gap-2 mb-3">
+              <input type="number" step="0.1" min="30" max="300" id="new-weight-input" placeholder="Registrar peso hoje (ex: 107.4)" required
+                class="flex-1 rounded-xl bg-slate-900/90 border border-cyan-500/35 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-300" />
+              <button type="submit" class="sys-btn px-4 py-2.5 rounded-xl font-rajdhani font-bold text-sm uppercase text-white whitespace-nowrap">+ Salvar</button>
+            </form>
+          </div>
+
+          <div id="weight-history-list" class="space-y-1 max-h-28 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+
+        <!-- Card Atributos Decimais Realistas -->
+        <div class="sys-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-orbitron text-xs tracking-[0.18em] text-cyan-300 uppercase">Atributos Realistas (0.001)</h3>
+                <p class="text-[11px] font-rajdhani text-slate-400 mt-0.5">Escala: <strong class="text-slate-200">10.000</strong> Adulto Ativo • <strong class="text-cyan-300">20.000</strong> Atleta • <strong class="text-purple-300">50.000+</strong> Pico Humano</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-purple-500/20 border border-purple-400/60 font-rajdhani font-bold text-xs text-purple-200 shrink-0">
+                Bônus: <strong id="status-points-count" class="text-white text-sm">0</strong>
+              </span>
+            </div>
+
+            <div id="status-attributes-list" class="space-y-2.5"></div>
+          </div>
+
+          <p class="text-[11px] font-rajdhani text-slate-400 mt-3 pt-2.5 border-t border-cyan-500/15">
+            💡 Cada ponto de Level-Up adiciona <strong class="text-cyan-300">+0.050</strong> no atributo escolhido, mantendo sua evolução realista e constante.
+          </p>
+        </div>
+      </div>
+
+      <!-- Backup & Portabilidade -->
+      <div class="sys-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-orbitron font-bold text-xs sm:text-sm text-cyan-300 uppercase">💾 Backup & Segurança de Dados (100% Gratuito)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Salvo automaticamente no navegador. Exporte ou copie o JSON para transferir de aparelho.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportBackupFile()" class="sys-btn px-3.5 py-2 rounded-xl font-rajdhani font-bold text-xs uppercase text-white">⬇ Exportar JSON</button>
+          <button onclick="copyBackupToClipboard()" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/40 font-rajdhani font-bold text-xs uppercase text-cyan-200 hover:bg-cyan-500/15">📋 Copiar</button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-900 border border-emerald-500/45 font-rajdhani font-bold text-xs uppercase text-emerald-300 hover:bg-emerald-500/15 cursor-pointer">
+            ⬆ Importar
+            <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden" />
+          </label>
+          <button onclick="openResetModal()" class="sys-btn-danger px-3.5 py-2 rounded-xl font-rajdhani font-bold text-xs uppercase text-white">🗑️ Resetar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: MISSÃO DIÁRIA ==================== -->
+    <section id="tab-missions" class="tab-section hidden space-y-4 animate-fade-in">
+      <!-- Cabeçalho Missão Diária -->
+      <div class="sys-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cyan-500/25 pb-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 font-orbitron text-[10px] text-cyan-300 uppercase">MISSÃO DIÁRIA</span>
+              <span id="mission-rank-scale" class="font-rajdhani font-bold text-xs text-purple-300 uppercase">Escala: Rank E (1.0x)</span>
+            </div>
+            <h2 class="font-orbitron font-bold text-base sm:text-xl text-white mt-1.5 glow-cyan">PREPARAÇÃO PARA SE TORNAR MAIS FORTE</h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="rounded-xl bg-slate-950/85 border border-red-500/45 px-3.5 py-2 text-center">
+              <p class="text-[9px] font-rajdhani uppercase tracking-widest text-red-300">Expira em</p>
+              <p id="daily-countdown" class="font-orbitron font-bold text-base text-red-400 tracking-wider">00:00:00</p>
+            </div>
+            <button onclick="triggerTestPenalty()" class="px-3 py-2.5 rounded-xl bg-red-500/15 border border-red-500/50 font-rajdhani font-bold text-xs uppercase text-red-200 hover:bg-red-500/25" title="Simular falha diária">
+              ⚠️ Simular Falha
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="flex justify-between text-xs font-rajdhani font-bold mb-1">
+            <span class="text-cyan-300 uppercase">Progresso da Rotina Diária</span>
+            <span id="daily-overall-pct" class="text-white">0%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-900 border border-cyan-500/30 overflow-hidden">
+            <div id="daily-overall-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cronômetro Integrado -->
+      <div class="sys-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center justify-between sm:justify-start gap-4">
+            <div>
+              <p class="font-orbitron text-[11px] tracking-widest text-cyan-300 uppercase">⏱️ Timer de Treino</p>
+              <p id="timer-mode-label" class="text-xs font-rajdhani text-slate-400">Modo: 30s Regressivo</p>
+            </div>
+            <div id="timer-display" class="font-orbitron font-black text-3xl sm:text-4xl text-white glow-cyan tabular-nums">00:30</div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setTimerPreset(30, '30s')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-xs font-rajdhani font-bold text-cyan-200 hover:bg-cyan-500/20">30s</button>
+              <button onclick="setTimerPreset(45, '45s')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-xs font-rajdhani font-bold text-cyan-200 hover:bg-cyan-500/20">45s</button>
+              <button onclick="setTimerPreset(60, '60s')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-xs font-rajdhani font-bold text-cyan-200 hover:bg-cyan-500/20">60s</button>
+              <input type="number" id="custom-timer-sec" min="5" max="3600" placeholder="Seg" class="w-16 rounded-lg bg-slate-900 border border-purple-500/40 px-2 py-1 text-xs text-white text-center" />
+              <button onclick="applyCustomTimer()" class="px-2.5 py-1.5 rounded-lg bg-purple-500/20 border border-purple-400/50 text-xs font-rajdhani font-bold text-purple-200">OK</button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="toggleTimer()" id="timer-start-btn" class="flex-1 sys-btn py-2 px-4 rounded-xl font-rajdhani font-bold text-sm uppercase text-white">▶ Iniciar</button>
+              <button onclick="resetTimer()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 font-rajdhani font-bold text-sm uppercase text-slate-300 hover:bg-slate-800">↺ Zerar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Missões Diárias com Ganhos Decimais -->
+      <div id="daily-exercises-list" class="space-y-3"></div>
+
+      <!-- Resgatar Recompensa Diária -->
+      <div class="sys-card rounded-2xl p-5 text-center">
+        <p id="reward-status-text" class="text-xs sm:text-sm font-rajdhani text-slate-300 mb-3"></p>
+        <button id="claim-daily-reward-btn" onclick="claimDailyReward()" disabled
+          class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-orbitron font-bold text-xs sm:text-sm uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed sys-btn text-white">
+          🎁 Resgatar Recompensa Diária (+150 XP & Ofensiva)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: MASMORRAS HIIT ==================== -->
+    <section id="tab-dungeons" class="tab-section hidden space-y-4 animate-fade-in">
+      <div class="sys-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-orbitron font-bold text-base sm:text-lg text-cyan-300 glow-cyan uppercase">🏰 Portais de Masmorras HIIT</h2>
+            <p class="text-xs font-rajdhani text-slate-400">Treinos extras de alta queima calórica com recompensas decimais realistas de atributos + XP.</p>
+          </div>
+          <span id="dungeons-lock-badge" class="hidden px-3 py-1 rounded-lg bg-red-500/20 border border-red-500 text-red-200 font-orbitron text-[10px] font-bold uppercase">🔒 Bloqueado por Penalidade</span>
+        </div>
+        <div id="dungeons-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: ARENA BOLA DE FOGO ==================== -->
+    <section id="tab-arena" class="tab-section hidden space-y-4 animate-fade-in">
+      <!-- HUD da Onda & Inimigo -->
+      <div class="sys-card rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="arena-wave-badge" class="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 font-orbitron text-[10px] font-bold text-cyan-300 uppercase">ONDA 1</span>
+            <span id="arena-fire-tier" class="px-2.5 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 font-rajdhani text-xs font-bold text-orange-300">🔥 Chama Laranja</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/45 font-orbitron font-bold text-xs text-amber-300">
+              🪙 <span id="arena-gold">0</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/85 border border-cyan-500/25 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-rajdhani font-bold">
+            <span id="arena-enemy-name" class="font-orbitron text-xs sm:text-sm text-white uppercase">Goblin das Sombras</span>
+            <span id="arena-enemy-atk-label" class="text-[11px] text-rose-300 font-orbitron">Golpe em: 4.0s</span>
+          </div>
+          <div class="w-full h-4 rounded-full bg-slate-900 border border-rose-500/45 overflow-hidden relative">
+            <div id="arena-enemy-hp-bar" class="h-full bg-gradient-to-r from-red-600 via-rose-500 to-orange-400 transition-all duration-100" style="width: 100%"></div>
+            <span id="arena-enemy-hp-text" class="absolute inset-0 flex items-center justify-center font-orbitron font-bold text-[10px] text-white drop-shadow">100 / 100 HP</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+            <div id="arena-enemy-atk-bar" class="h-full bg-rose-400 transition-all duration-75" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Interativo da Arena -->
+      <div id="arena-canvas-wrap" class="sys-card rounded-2xl overflow-hidden relative h-[300px] sm:h-[350px] select-none">
+        <canvas id="fireball-canvas"></canvas>
+        <div id="arena-overlay-badge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full font-orbitron font-bold text-[10px] sm:text-[11px] uppercase tracking-wider pointer-events-none shadow-lg text-center"></div>
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 pointer-events-none px-3 py-1 rounded-full bg-black/65 border border-cyan-500/35 text-[10px] sm:text-[11px] font-rajdhani font-bold text-cyan-200 uppercase tracking-wider whitespace-nowrap">
+          👆 Toque na arena para lançar Bolas de Fogo!
+        </div>
+      </div>
+
+      <!-- Medidores em Tempo Real (VIT, RES, AGI) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="sys-card rounded-xl p-3">
+          <div class="flex justify-between text-[11px] font-rajdhani font-bold mb-1">
+            <span class="text-emerald-300 uppercase">❤️ HP Caçador (VIT)</span>
+            <span id="arena-player-hp-text" class="text-white font-orbitron text-[10px]">100/100</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-900 border border-emerald-500/35 overflow-hidden">
+            <div id="arena-player-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="sys-card rounded-xl p-3">
+          <div class="flex justify-between text-[11px] font-rajdhani font-bold mb-1">
+            <span class="text-purple-300 uppercase">🛡️ Estamina Tap (RES)</span>
+            <span id="arena-stamina-text" class="text-white font-orbitron text-[10px]">100%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-900 border border-purple-500/40 overflow-hidden">
+            <div id="arena-stamina-bar" class="h-full bg-gradient-to-r from-purple-500 via-cyan-400 to-sky-300 transition-all duration-75" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="sys-card rounded-xl p-3">
+          <div class="flex justify-between text-[11px] font-rajdhani font-bold mb-1">
+            <span class="text-cyan-300 uppercase">⚡ Ritmo CPS (AGI)</span>
+            <span id="arena-cps-text" class="text-white font-orbitron text-[10px]">0.0 / 3.5/s</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-900 border border-cyan-500/35 overflow-hidden">
+            <div id="arena-cps-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-75" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra Rápida de Upgrade de Atributos (+0.050) -->
+      <div class="sys-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-orbitron text-xs tracking-[0.18em] text-cyan-300 uppercase">⚡ Evolução Rápida (+0.050 por ponto)</h3>
+            <p class="text-xs font-rajdhani text-slate-400">Seus atributos decimais reais controlam diretamente Dano (FOR), CPS (AGI), Estamina (RES) e HP (VIT).</p>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-purple-500/20 border border-purple-400/60 font-rajdhani font-bold text-xs text-purple-200">
+            Pontos: <strong id="arena-points-count" class="text-white text-sm">0</strong>
+          </span>
+        </div>
+        <div id="arena-quick-stats" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 5: ALARMES & ROTINA ==================== -->
+    <section id="tab-alarms" class="tab-section hidden space-y-4 animate-fade-in">
+      <!-- Relógio & Permissões -->
+      <div class="sys-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cyan-500/25 pb-4">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 font-orbitron text-[10px] text-cyan-300 uppercase">SISTEMA DE ALARMES</span>
+            <h2 class="font-orbitron font-bold text-lg sm:text-xl text-white mt-1 glow-cyan">HORÁRIOS DE TREINO & ROTINA</h2>
+            <p class="text-xs font-rajdhani text-slate-300 mt-0.5">Hora atual do Sistema: <strong id="alarm-live-clock" class="font-orbitron text-cyan-300 text-sm">00:00:00</strong></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="requestNotificationPermission()" id="btn-notif-perm" class="sys-btn px-3.5 py-2.5 rounded-xl font-rajdhani font-bold text-xs uppercase text-white">
+              🔔 Ativar Notificações do Navegador
+            </button>
+            <button onclick="testAlarmTrigger()" class="px-3.5 py-2.5 rounded-xl bg-purple-500/20 border border-purple-400/55 font-rajdhani font-bold text-xs uppercase text-purple-200 hover:bg-purple-500/30">
+              🔊 Testar Som do Alarme
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 rounded-xl bg-cyan-950/40 border border-cyan-500/25 p-3 text-xs text-cyan-100/90 leading-relaxed">
+          <strong>ℹ️ Dica importante:</strong> Aplicativos web disparam alarmes automaticamente com som e alerta em tela cheia enquanto o app está aberto. Para garantir que o celular toque mesmo com a <strong>tela bloqueada ou app fechado</strong>, clique em <strong>📅 Exportar para Agenda (.ics)</strong> em qualquer alarme abaixo para importá-lo no calendário nativo do seu celular!
+        </div>
+      </div>
+
+      <!-- Formulário Criar Novo Alarme -->
+      <div class="sys-card rounded-2xl p-5">
+        <h3 class="font-orbitron text-xs tracking-[0.18em] text-cyan-300 uppercase mb-3">➕ Novo Alarme de Atividade</h3>
+        <form onsubmit="handleAddAlarm(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="alarm-name-input" placeholder="Atividade (ex: Flexões e Prancha)" required maxlength="40"
+              class="sm:col-span-2 rounded-xl bg-slate-900/90 border border-cyan-500/35 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-300" />
+            <input type="time" id="alarm-time-input" value="18:00" required
+              class="rounded-xl bg-slate-900/90 border border-cyan-500/35 px-3.5 py-2.5 text-sm font-orbitron text-cyan-200 focus:outline-none focus:border-cyan-300" />
+          </div>
+
+          <!-- Seletor de Dias da Semana (Seg..Dom) -->
+          <div>
+            <p class="text-[11px] font-rajdhani uppercase text-slate-400 mb-1.5">Dias da Semana:</p>
+            <div class="flex flex-wrap gap-1.5" id="new-alarm-days">
+              <button type="button" data-day="1" class="day-pill active-day px-3 py-1.5 rounded-lg font-orbitron font-bold text-xs border transition">S</button>
+              <button type="button" data-day="2" class="day-pill active-day px-3 py-1.5 rounded-lg font-orbitron font-bold text-xs border transition">T</button>
+              <button type="button" data-day="3" class="day-pill active-day px-3 py-1.5 rounded-lg font-orbitron font-bold text-xs border transition">Q</button>
+              <button type="button" data-day="4" class="day-pill active-day px-3 py-1.5 rounded-lg font-orbitron font-bold text-xs border transition">Q</button>
+              <button type="button" data-day="5" class="day-pill active-day px-3 py-1.5 rounded-lg font-orbitron font-bold text-xs border transition">S</button>
+              <button type="button" data-day="6" class="day-pill active-day px-3 py-1.5 rounded-lg font-orbitron font-bold text-xs border transition">S</button>
+              <button type="button" data-day="0" class="day-pill active-day px-3 py-1.5 rounded-lg font-orbitron font-bold text-xs border transition">D</button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto sys-btn px-6 py-2.5 rounded-xl font-orbitron font-bold text-xs uppercase tracking-wider text-white">
+            + Salvar Alarme
+          </button>
+        </form>
+      </div>
+
+      <!-- Lista de Alarmes Programados -->
+      <div id="alarms-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- =========================================
+       NAVEGAÇÃO INFERIOR MOBILE (5 ABAS)
+       ========================================= -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#050b14]/95 backdrop-blur-lg border-t border-cyan-500/30 px-1.5 py-2 grid grid-cols-5 gap-1">
+    <button onclick="switchTab('status')" data-tab="status" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-rajdhani font-bold uppercase transition">
+      <span class="text-base leading-none mb-0.5">👤</span>Status
+    </button>
+    <button onclick="switchTab('missions')" data-tab="missions" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-rajdhani font-bold uppercase transition">
+      <span class="text-base leading-none mb-0.5">⚔️</span>Missão
+    </button>
+    <button onclick="switchTab('dungeons')" data-tab="dungeons" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-rajdhani font-bold uppercase transition">
+      <span class="text-base leading-none mb-0.5">🏰</span>HIIT
+    </button>
+    <button onclick="switchTab('arena')" data-tab="arena" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-rajdhani font-bold uppercase transition">
+      <span class="text-base leading-none mb-0.5">🔥</span>Arena
+    </button>
+    <button onclick="switchTab('alarms')" data-tab="alarms" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-rajdhani font-bold uppercase transition">
+      <span class="text-base leading-none mb-0.5">⏰</span>Alarmes
+    </button>
+  </nav>
+
+  <!-- =========================================
+       MODAL: ALARME DISPARADO (TELA CHEIA)
+       ========================================= -->
+  <div id="alarm-ring-modal" class="fixed inset-0 z-[60] hidden bg-[#050b14]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="sys-card alarm-flash rounded-2xl w-full max-w-md p-6 text-center animate-fade-in">
+      <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400 font-orbitron text-[11px] text-cyan-300 tracking-[0.2em] uppercase mb-3">
+        ! NOTIFICAÇÃO DO SISTEMA !
+      </div>
+      <div class="text-5xl mb-3 animate-bounce">⏰</div>
+      <h3 id="ring-alarm-title" class="font-orbitron font-black text-xl sm:text-2xl text-white glow-cyan uppercase">Hora do Treino</h3>
+      <p id="ring-alarm-time" class="font-orbitron text-lg text-purple-300 mt-1">18:00</p>
+      <p class="text-xs sm:text-sm font-rajdhani text-slate-300 mt-3 mb-6">
+        O Sistema detectou um horário agendado. Complete sua missão para evoluir seus atributos decimais e manter sua ofensiva!
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button onclick="dismissAlarmAndStart()" class="flex-1 sys-btn py-3.5 rounded-xl font-orbitron font-bold text-xs uppercase tracking-wider text-white">
+          ⚔️ Iniciar Agora
+        </button>
+        <button onclick="snoozeActiveAlarm()" class="flex-1 py-3.5 rounded-xl bg-slate-900 border border-purple-400/50 font-orbitron font-bold text-xs uppercase text-purple-200 hover:bg-purple-500/20">
+          💤 Soneca 5 min
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: VER EXECUÇÃO (SVG + YOUTUBE)
+       ========================================= -->
+  <div id="exercise-modal" class="fixed inset-0 z-50 hidden bg-black/82 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="sys-card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 animate-fade-in">
+      <div class="flex items-start justify-between gap-3 border-b border-cyan-500/25 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-orbitron tracking-widest text-cyan-400 uppercase">Guia de Execução</span>
+          <h3 id="modal-ex-title" class="font-orbitron font-bold text-lg text-white mt-0.5">Exercício</h3>
+        </div>
+        <button onclick="closeModal('exercise-modal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-cyan-500/30 text-slate-300">✕</button>
+      </div>
+
+      <div class="rounded-xl bg-slate-950/90 border border-cyan-500/25 p-3 flex flex-col items-center justify-center mb-4">
+        <div id="modal-ex-svg" class="w-44 h-32 flex items-center justify-center"></div>
+        <p id="modal-ex-muscles" class="text-xs font-rajdhani font-bold text-cyan-300 uppercase tracking-wider mt-1.5 text-center"></p>
+      </div>
+
+      <div class="space-y-3 mb-4">
+        <ul id="modal-ex-steps" class="text-xs sm:text-sm text-slate-200 space-y-1.5 list-disc list-inside"></ul>
+        <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3">
+          <p class="text-xs text-amber-200"><strong class="font-orbitron text-[11px]">🛡️ DICA:</strong> <span id="modal-ex-tip"></span></p>
+        </div>
+      </div>
+
+      <div class="border-t border-cyan-500/25 pt-3 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-orbitron text-xs text-cyan-300 uppercase">🎥 Vídeo Demonstrativo</h4>
+          <a id="modal-ex-yt-search" href="#" target="_blank" rel="noopener noreferrer"
+            class="text-xs font-rajdhani font-bold px-3 py-1.5 rounded-lg bg-red-600/25 border border-red-500/50 text-red-200 hover:bg-red-600/40">
+            Buscar no YouTube ↗
+          </a>
+        </div>
+        <div id="modal-ex-iframe-wrap" class="hidden aspect-video w-full rounded-xl overflow-hidden border border-cyan-500/35 bg-black">
+          <iframe id="modal-ex-iframe" class="w-full h-full" src="" title="Vídeo do exercício" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <form onsubmit="saveCustomVideoUrl(event)" class="flex gap-2">
+          <input type="url" id="modal-ex-video-input" placeholder="Cole um link do YouTube para embutir aqui..."
+            class="flex-1 rounded-xl bg-slate-900 border border-cyan-500/30 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-300" />
+          <button type="submit" class="sys-btn px-3.5 py-2 rounded-xl font-rajdhani font-bold text-xs uppercase text-white">Salvar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: MASMORRA HIIT
+       ========================================= -->
+  <div id="dungeon-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sys-card rounded-2xl w-full max-w-md p-5 animate-fade-in">
+      <div class="flex items-start justify-between border-b border-cyan-500/25 pb-3 mb-3">
+        <div>
+          <span id="dg-modal-tag" class="text-[10px] font-orbitron uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">PORTAL</span>
+          <h3 id="dg-modal-title" class="font-orbitron font-bold text-lg text-white mt-1">Masmorra</h3>
+        </div>
+        <button onclick="closeModal('dungeon-modal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-cyan-500/30 text-slate-300">✕</button>
+      </div>
+      <p id="dg-modal-desc" class="text-xs text-slate-300 mb-2"></p>
+      <p id="dg-modal-rewards" class="text-xs font-rajdhani font-bold text-emerald-300 mb-3"></p>
+      <div id="dg-modal-steps" class="space-y-2 mb-4"></div>
+      <button id="dg-complete-btn" onclick="completeActiveDungeon()" disabled
+        class="w-full sys-btn py-3 rounded-xl font-orbitron font-bold text-xs uppercase text-white disabled:opacity-40 disabled:cursor-not-allowed">
+        ⚔️ Concluir Masmorra
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: SOBREVIVÊNCIA (ZONA DE PENALIDADE)
+       ========================================= -->
+  <div id="penalty-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sys-card-danger pulse-danger rounded-2xl w-full max-w-md p-5 animate-fade-in">
+      <div class="flex items-center justify-between border-b border-red-500/40 pb-3 mb-3">
+        <h3 class="font-orbitron font-black text-sm sm:text-base text-red-400 glow-red uppercase">🚨 Zona de Penalidade</h3>
+        <button onclick="closeModal('penalty-modal')" class="w-8 h-8 rounded-lg bg-red-950 border border-red-500/40 text-red-200">✕</button>
+      </div>
+      <p class="text-xs text-red-100 mb-4 leading-relaxed">
+        Complete uma das tarefas de sobrevivência abaixo para limpar o debuff de -30% na Arena e desbloquear as Masmorras:
+      </p>
+
+      <div class="rounded-xl bg-black/55 border border-red-500/45 p-3.5 text-center mb-3">
+        <p class="text-[11px] font-orbitron uppercase text-red-300">Opção A: 4 min de Prancha Acumulada</p>
+        <p id="pen-timer-display" class="font-orbitron font-black text-3xl text-red-400 glow-red my-1.5 tabular-nums">04:00</p>
+        <button id="pen-timer-btn" onclick="togglePenaltyTimer()" class="sys-btn-danger px-4 py-1.5 rounded-lg font-rajdhani font-bold text-xs uppercase text-white">▶ Iniciar Prancha</button>
+      </div>
+
+      <div class="rounded-xl bg-black/55 border border-red-500/45 p-3.5 text-center mb-4">
+        <p class="text-[11px] font-orbitron uppercase text-red-300">Opção B: 100 Polichinelos / Marcha Alta</p>
+        <p class="font-orbitron font-bold text-xl text-white my-1"><span id="pen-jacks-count">0</span> / 100</p>
+        <button onclick="addPenaltyJacks(20)" class="sys-btn-danger px-4 py-1.5 rounded-lg font-rajdhani font-bold text-xs uppercase text-white">+20 Repetições</button>
+      </div>
+
+      <button id="clear-penalty-btn" onclick="clearPenaltyStatus()" disabled
+        class="w-full py-3 rounded-xl font-orbitron font-bold text-xs uppercase transition disabled:opacity-35 disabled:cursor-not-allowed bg-emerald-500/25 border border-emerald-400 text-emerald-200">
+        ✅ Concluir Sobrevivência e Limpar Penalidade
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: EDITAR PERFIL BIOMÉTRICO
+       ========================================= -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sys-card rounded-2xl w-full max-w-md p-5 animate-fade-in">
+      <div class="flex items-center justify-between border-b border-cyan-500/25 pb-3 mb-4">
+        <h3 class="font-orbitron font-bold text-sm text-cyan-300 uppercase">Editar Perfil & Biometria</h3>
+        <button onclick="closeModal('profile-modal')" class="w-8 h-8 rounded-lg bg-slate-900 border border-cyan-500/30 text-slate-300">✕</button>
+      </div>
+      <form onsubmit="saveProfileChanges(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-rajdhani uppercase text-slate-300 mb-1">Nome do Caçador</label>
+          <input type="text" id="edit-hunter-name" required maxlength="24" class="w-full rounded-xl bg-slate-900 border border-cyan-500/35 px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-rajdhani uppercase text-slate-300 mb-1">Altura (m)</label>
+            <input type="number" step="0.01" min="1.2" max="2.4" id="edit-height" required class="w-full rounded-xl bg-slate-900 border border-cyan-500/35 px-2.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-rajdhani uppercase text-emerald-300 mb-1">Meta de Peso (kg)</label>
+            <input type="number" step="0.1" min="35" max="250" id="edit-w-target" required class="w-full rounded-xl bg-slate-900 border border-emerald-500/40 px-2.5 py-2 text-sm text-emerald-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-rajdhani uppercase text-slate-300 mb-1">Peso Inicial (kg)</label>
+            <input type="number" step="0.1" min="35" max="300" id="edit-w-start" required class="w-full rounded-xl bg-slate-900 border border-cyan-500/35 px-2.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-rajdhani uppercase text-slate-300 mb-1">Peso Atual (kg)</label>
+            <input type="number" step="0.1" min="35" max="300" id="edit-w-current" required class="w-full rounded-xl bg-slate-900 border border-cyan-500/35 px-2.5 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <button type="submit" class="w-full sys-btn py-3 rounded-xl font-orbitron font-bold text-xs uppercase text-white mt-2">Salvar Alterações</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================
+       MODAL: RESETAR SISTEMA
+       ========================================= -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="sys-card-danger rounded-2xl w-full max-w-md p-5 animate-fade-in">
+      <h3 class="font-orbitron font-bold text-base text-red-400 uppercase mb-2">⚠️ Resetar Todo o Sistema?</h3>
+      <p class="text-xs text-red-100/90 mb-3">Isso apagará seu Nível, XP, Histórico de Peso, Atributos Decimais, Alarmes e Arena. Digite <strong>RESETAR</strong> para confirmar.</p>
+      <input type="text" id="reset-confirm-input" placeholder="Digite RESETAR" class="w-full rounded-xl bg-black/60 border border-red-500/50 px-3 py-2 text-sm text-white mb-4" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('reset-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-rajdhani font-bold text-sm text-slate-300">Cancelar</button>
+        <button onclick="confirmHardReset()" class="flex-1 sys-btn-danger py-2.5 rounded-xl font-rajdhani font-bold text-sm text-white uppercase">Apagar Tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       JAVASCRIPT: MOTOR DO SISTEMA
+       ========================================= -->
+  <script>
+    /***********************************************************
+     * 1. CONFIGURAÇÕES, RANKS, MISSÕES, MASMORRAS E MONSTROS
+     ***********************************************************/
+    const STORAGE_KEY = 'solo_leveling_biometric_v4';
+
+    const RANKS = [
+      { id: 'E', minLvl: 1,  maxLvl: 4,   title: 'Despertado',               mult: 1.0, border: 'border-slate-400',  text: 'text-slate-200' },
+      { id: 'D', minLvl: 5,  maxLvl: 9,   title: 'Queimador de Calorias',    mult: 1.3, border: 'border-sky-400',    text: 'text-sky-300' },
+      { id: 'C', minLvl: 10, maxLvl: 15,  title: 'Caçador Constante',        mult: 1.6, border: 'border-cyan-400',   text: 'text-cyan-300' },
+      { id: 'B', minLvl: 16, maxLvl: 22,  title: 'Vanguarda da Resistência', mult: 2.0, border: 'border-purple-400', text: 'text-purple-300' },
+      { id: 'A', minLvl: 23, maxLvl: 30,  title: 'Caçador de Elite',         mult: 2.5, border: 'border-amber-400',  text: 'text-amber-300' },
+      { id: 'S', minLvl: 31, maxLvl: 999, title: 'Monarca das Sombras',      mult: 3.0, border: 'border-yellow-300', text: 'text-yellow-300' }
+    ];
+
+    // Missões Diárias com recompensas decimais realistas
+    const DAILY_QUESTS = [
+      {
+        id: 'pushups', name: 'Flexões (ou Inclinadas)', baseTarget: 15, unit: 'reps', stepBtn: 5, xp: 40,
+        rewards: { FOR: 0.014, RES: 0.004 },
+        muscles: 'Peitoral • Tríceps • Ombros',
+        ytQuery: 'como fazer flexao inclinada iniciante peso corporal',
+        steps: ['Apoie as mãos em uma parede, mesa firme ou no solo, na largura dos ombros.', 'Mantenha o corpo alinhado da cabeça aos calcanhares com abdômen contraído.', 'Desça controlado e empurre de volta até estender os braços.'],
+        tip: 'Com 108 kg, iniciar com flexões inclinadas protege os punhos e ombros enquanto constrói força real.'
+      },
+      {
+        id: 'squats', name: 'Agachamentos', baseTarget: 20, unit: 'reps', stepBtn: 5, xp: 45,
+        rewards: { FOR: 0.016, AGI: 0.006, RES: 0.005 },
+        muscles: 'Quadríceps • Glúteos • Core',
+        ytQuery: 'como fazer agachamento livre corretamente iniciante',
+        steps: ['Afaste os pés na largura dos ombros com pontas levemente para fora.', 'Desça o quadril para trás mantendo o peito aberto e joelhos alinhados.', 'Suba empurrando o chão com os calcanhares.'],
+        tip: 'Se precisar, use uma cadeira atrás como referência de profundidade.'
+      },
+      {
+        id: 'plank', name: 'Prancha Isométrica', baseTarget: 30, unit: 'seg', stepBtn: 15, xp: 40,
+        rewards: { FOR: 0.008, RES: 0.015, VIT: 0.005 },
+        muscles: 'Core Profundo • Lombar • Estabilidade',
+        ytQuery: 'como fazer prancha isometrica corretamente iniciante',
+        steps: ['Apoie os antebraços no chão com cotovelos abaixo dos ombros.', 'Estenda as pernas atrás (ou apoie os joelhos para adaptar) mantendo a coluna neutra.', 'Contraia abdômen e glúteos respirando normalmente.'],
+        tip: 'Divida em blocos de 15s se sentir a lombar arquear.'
+      },
+      {
+        id: 'jacks', name: 'Polichinelos / Marcha Estacionária', baseTarget: 35, unit: 'reps', stepBtn: 10, xp: 45,
+        rewards: { AGI: 0.012, RES: 0.016, VIT: 0.006 },
+        muscles: 'Cardio Full-Body • Coordenação',
+        ytQuery: 'polichinelo sem impacto marcha estacionaria emagrecer',
+        steps: ['Faça polichinelos clássicos ou passo lateral alternado sem impacto.', 'Mantenha ritmo contínuo elevando os braços acima da cabeça.'],
+        tip: 'Versão sem salto (passo lateral rápido) preserva os joelhos e gera ótimo gasto calórico.'
+      },
+      {
+        id: 'cardio', name: 'Caminhada / Cardio', baseTarget: 20, unit: 'min', stepBtn: 10, xp: 60,
+        rewards: { AGI: 0.010, RES: 0.022, VIT: 0.014 },
+        muscles: 'Sistema Cardiovascular • Queima de Gordura',
+        ytQuery: 'caminhada para emagrecer ritmo ideal',
+        steps: ['Aqueça 3 minutos em passo leve.', 'Mantenha passo firme onde a respiração acelere mas ainda permita falar frases curtas.', 'Finalize com 2 minutos desacelerando.'],
+        tip: 'Pode ser feita ao ar livre, esteira ou caminhada estacionária em casa.'
+      },
+      {
+        id: 'water', name: 'Hidratação (3L de água)', baseTarget: 3000, unit: 'ml', stepBtn: 500, xp: 25,
+        rewards: { VIT: 0.010, RES: 0.003 },
+        muscles: 'Metabolismo • Recuperação Muscular',
+        ytQuery: 'importancia da hidratacao na perda de peso',
+        steps: ['Beba 500ml ao acordar para ativar o metabolismo.', 'Mantenha uma garrafa por perto ao longo do dia até bater 3.000 ml.'],
+        tip: 'Boa hidratação reduz retenção de líquido e melhora a resistência nos treinos.'
+      }
+    ];
+
+    const DUNGEONS = [
+      {
+        id: 'goblin_cave', tag: 'RANK E • FÁCIL', title: 'Caverna dos Goblins',
+        desc: 'Circuito HIIT de 10 minutos focado em mobilidade e ativação metabólica.',
+        xp: 120, rewards: { AGI: 0.015, RES: 0.020, FOR: 0.010 },
+        style: 'border-emerald-400/50 bg-emerald-950/25', tagStyle: 'bg-emerald-500/20 text-emerald-300',
+        steps: ['40s Marcha Alta / Polichinelo + 20s Descanso', '40s Agachamento Ritmado + 20s Descanso', '40s Flexão Inclinada + 20s Descanso', 'Repetir circuito completo mais 1x (Total 2 rounds)']
+      },
+      {
+        id: 'demon_castle', tag: 'RANK C • MÉDIO', title: 'Castelo Demoníaco',
+        desc: 'Circuito intermediário de resistência muscular e core em chamas.',
+        xp: 180, rewards: { AGI: 0.020, RES: 0.025, FOR: 0.015 },
+        style: 'border-cyan-400/50 bg-cyan-950/25', tagStyle: 'bg-cyan-500/20 text-cyan-300',
+        steps: ['45s Escalador (Mountain Climber) + 15s Descanso', '45s Agachamento + 15s Descanso', '45s Prancha Isométrica + 15s Descanso', 'Repetir o circuito completo mais 1x']
+      },
+      {
+        id: 'jeju_island', tag: 'RANK A • BOSS RAID', title: 'Ilha Jeju',
+        desc: 'Desafio extremo de alta queima calórica para Caçadores determinados.',
+        xp: 260, rewards: { AGI: 0.028, RES: 0.032, FOR: 0.022, VIT: 0.015 },
+        style: 'border-purple-400/60 bg-purple-950/30', tagStyle: 'bg-purple-500/25 text-purple-200',
+        steps: ['45s Meio-Burpee (ou Burpee) + 15s Descanso', '45s Polichinelo Intenso + 15s Descanso', '45s Agachamento + 15s Descanso', '60s Prancha Final para selar o Portal']
+      }
+    ];
+
+    const ARENA_MONSTERS = [
+      { name: 'Goblin das Sombras', color: '#22c55e', eye: '#fef08a', boss: false },
+      { name: 'Lobo Presa de Aço', color: '#38bdf8', eye: '#ffffff', boss: false },
+      { name: 'Orc Guerreiro', color: '#f97316', eye: '#fef08a', boss: false },
+      { name: 'Golem de Obsidiana', color: '#94a3b8', eye: '#00e5ff', boss: false },
+      { name: 'BOSS: Cavaleiro Igris', color: '#ef4444', eye: '#fde047', boss: true },
+      { name: 'Elfo de Gelo', color: '#06b6d4', eye: '#e0f2fe', boss: false },
+      { name: 'Serpente de Kasaka', color: '#a855f7', eye: '#f43f5e', boss: false },
+      { name: 'Formiga Soldado', color: '#8b5cf6', eye: '#22d3ee', boss: false },
+      { name: 'BOSS: Rei Formiga Beru', color: '#a855f7', eye: '#ef4444', boss: true }
+    ];
+
+    const DAY_LABELS = { 1: 'Seg', 2: 'Ter', 3: 'Qua', 4: 'Qui', 5: 'Sex', 6: 'Sáb', 0: 'Dom' };
+    const DAY_ICS = { 1: 'MO', 2: 'TU', 3: 'WE', 4: 'TH', 5: 'FR', 6: 'SA', 0: 'SU' };
+
+    /***********************************************************
+     * 2. ESTADO GLOBAL & PERSISTÊNCIA (localStorage)
+     ***********************************************************/
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createDefaultState() {
+      const today = getTodayStr();
+      return {
+        hunter: {
+          name: 'Caçador',
+          height: 1.73,
+          startWeight: 108.0,
+          currentWeight: 108.0,
+          lowestWeight: 108.0,
+          targetWeight: 80.0,
+          weightHistory: [{ date: today, weight: 108.0 }]
+        },
+        progression: {
+          level: 1,
+          xp: 0,
+          statPoints: 2, // 2 pontos iniciais (+0.050 cada) para testar
+          stats: {
+            FOR: 8.450,
+            AGI: 5.200,
+            RES: 5.800,
+            VIT: 6.100
+          },
+          streak: 0,
+          totalQuestsCompleted: 0,
+          penaltyActive: false
+        },
+        daily: {
+          date: today,
+          progress: {},
+          rewardClaimed: false
+        },
+        customVideoLinks: {},
+        dungeonsCompleted: {},
+        arena: {
+          wave: 1,
+          gold: 0,
+          enemyHp: 110,
+          enemyMaxHp: 110
+        },
+        alarms: [
+          { id: 'alm_1', name: 'Pesagem & Hidratação', time: '07:00', days: [1, 2, 3, 4, 5, 6, 0], enabled: true },
+          { id: 'alm_2', name: 'Missão Diária de Treino', time: '18:00', days: [1, 2, 3, 4, 5, 6], enabled: true },
+          { id: 'alm_3', name: 'Caminhada / Cardio', time: '20:00', days: [1, 2, 3, 4, 5, 6, 0], enabled: true }
+        ],
+        settings: { soundEnabled: true }
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'status';
+    let activeModalExId = null;
+    let activeDungeonId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const p = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def, ...p,
+          hunter: { ...def.hunter, ...(p.hunter || {}) },
+          progression: { ...def.progression, ...(p.progression || {}), stats: { ...def.progression.stats, ...(p.progression?.stats || {}) } },
+          daily: { ...def.daily, ...(p.daily || {}) },
+          arena: { ...def.arena, ...(p.arena || {}) },
+          alarms: Array.isArray(p.alarms) ? p.alarms : def.alarms,
+          settings: { ...def.settings, ...(p.settings || {}) }
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function checkDayRollover() {
+      const today = getTodayStr();
+      if (state.daily.date !== today) {
+        const hadHistory = state.progression.totalQuestsCompleted > 0 || Object.keys(state.daily.progress).length > 0;
+        if (!state.daily.rewardClaimed && hadHistory) {
+          state.progression.streak = 0;
+          state.progression.penaltyActive = true;
+        }
+        state.daily = { date: today, progress: {}, rewardClaimed: false };
+        saveState();
+      }
+    }
+
+    /***********************************************************
+     * 3. MOTOR DE ÁUDIO WEB AUDIO API & TOASTS
+     ***********************************************************/
+    let audioCtx = null;
+    let alarmLoopInterval = null;
+
+    function playSound(type) {
+      if (!state.settings.soundEnabled && type !== 'alarm') return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(920, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'fire') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'crit') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(580, now); osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now); osc.stop(now + 0.13);
+        } else if (type === 'cap') {
+          osc.type = 'square'; osc.frequency.setValueAtTime(175, now);
+          gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now); osc.stop(now + 0.05);
+        } else if (type === 'levelup') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(554, now + 0.1);
+          osc.frequency.setValueAtTime(659, now + 0.2); osc.frequency.setValueAtTime(880, now + 0.3);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now); osc.stop(now + 0.6);
+        } else if (type === 'alert') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(210, now); osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (type === 'alarm') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(784, now);
+          osc.frequency.setValueAtTime(1046.5, now + 0.12);
+          osc.frequency.setValueAtTime(1318.5, now + 0.24);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.56);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.settings.soundEnabled = !state.settings.soundEnabled;
+      saveState();
+      document.getElementById('sound-toggle-btn').textContent = state.settings.soundEnabled ? '🔊' : '🔇';
+      if (state.settings.soundEnabled) playSound('click');
+    }
+
+    function showToast(title, message, variant = 'cyan') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        cyan:  'border-cyan-400/85 bg-[#07182f]/95 text-cyan-100 shadow-[0_0_20px_rgba(0,229,255,0.35)]',
+        green: 'border-emerald-400/90 bg-[#052319]/95 text-emerald-100 shadow-[0_0_22px_rgba(16,185,129,0.4)]',
+        gold:  'border-amber-400/90 bg-[#261a05]/95 text-amber-100 shadow-[0_0_25px_rgba(251,191,36,0.45)]',
+        red:   'border-red-500/90 bg-[#2b0610]/95 text-red-100 shadow-[0_0_25px_rgba(239,68,68,0.45)]'
+      };
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 backdrop-blur-md animate-fade-in ${styles[variant] || styles.cyan}`;
+      toast.innerHTML = `<p class="font-orbitron font-bold text-[10px] sm:text-[11px] tracking-widest uppercase">${title}</p><p class="font-rajdhani font-semibold text-sm mt-0.5">${message}</p>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.25s'; setTimeout(() => toast.remove(), 260); }, 3400);
+    }
+
+    /***********************************************************
+     * 4. CÁLCULOS DECIMAIS REALISTAS, XP E NÍVEL
+     ***********************************************************/
+    function round3(n) { return Math.round(n * 1000) / 1000; }
+    function fmt3(n) { return Number(n).toFixed(3); }
+    function getXpForLevel(lvl) { return 100 + (lvl - 1) * 50; }
+    function getRankByLevel(lvl) { return RANKS.find(r => lvl >= r.minLvl && lvl <= r.maxLvl) || RANKS[0]; }
+
+    function formatRewardsString(rewardsObj) {
+      return Object.entries(rewardsObj)
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `+${fmt3(v)} ${k}`)
+        .join(' | ');
+    }
+
+    // Aplica ganhos decimais de atributos + toast flutuante
+    function grantDecimalStats(rewardsObj, title = '[ATRIBUTOS EVOLUÍDOS]') {
+      const parts = [];
+      for (const [key, val] of Object.entries(rewardsObj)) {
+        if (val > 0 && state.progression.stats[key] !== undefined) {
+          state.progression.stats[key] = round3(state.progression.stats[key] + val);
+          parts.push(`+${fmt3(val)} ${key}`);
+        }
+      }
+      if (parts.length > 0) {
+        saveState();
+        showToast(title, parts.join(' | '), 'green');
+      }
+    }
+
+    function addXP(amount, reason = '') {
+      const prevRank = getRankByLevel(state.progression.level);
+      state.progression.xp += amount;
+      let leveledUp = false;
+
+      while (state.progression.xp >= getXpForLevel(state.progression.level)) {
+        state.progression.xp -= getXpForLevel(state.progression.level);
+        state.progression.level += 1;
+        state.progression.statPoints += 2; // +2 pontos de bônus (+0.050 cada)
+        leveledUp = true;
+      }
+
+      const newRank = getRankByLevel(state.progression.level);
+      saveState();
+
+      if (leveledUp) {
+        playSound('levelup');
+        showToast('[LEVEL UP!]', `Nível ${state.progression.level} alcançado! (+2 Pontos Bônus de +0.050)`, 'gold');
+        if (newRank.id !== prevRank.id) {
+          setTimeout(() => showToast('[RANK PROMOVIDO!]', `Novo Rank: RANK ${newRank.id} — ${newRank.title}!`, 'gold'), 650);
+        }
+      } else if (reason) {
+        playSound('click');
+        showToast('[SISTEMA]', `+${amount} XP • ${reason}`, 'cyan');
+      }
+      renderAll();
+    }
+
+    // Cada ponto de bônus de Level-Up adiciona +0.050 realista
+    function allocateStat(key) {
+      if (state.progression.statPoints <= 0) return;
+      state.progression.stats[key] = round3(state.progression.stats[key] + 0.050);
+      state.progression.statPoints -= 1;
+      const eff = getEffectiveStats();
+      if (key === 'VIT') playerHp = Math.min(eff.maxPlayerHp, playerHp + 5);
+      if (key === 'RES') stamina = Math.min(eff.maxStamina, stamina + 5);
+      saveState();
+      playSound('click');
+      showToast('[ATRIBUTO MELHORADO]', `+0.050 ${key} (Agora: ${fmt3(state.progression.stats[key])})`, 'green');
+      renderAll();
+    }
+
+    // Fórmulas reais da Arena baseadas nos atributos decimais (com debuff -30% se Penalidade)
+    function getEffectiveStats() {
+      const mult = state.progression.penaltyActive ? 0.7 : 1.0;
+      const s = state.progression.stats;
+      const FOR = round3(s.FOR * mult);
+      const AGI = round3(s.AGI * mult);
+      const RES = round3(s.RES * mult);
+      const VIT = round3(s.VIT * mult);
+
+      return {
+        FOR, AGI, RES, VIT,
+        tapDamage: Math.max(2, Math.round(4 + FOR * 2.2)),         // 8.450 FOR -> 23 dano
+        maxCps: Number((2.2 + AGI * 0.25).toFixed(2)),             // 5.200 AGI -> 3.50 taps/s
+        critChance: Math.min(60, Number((3 + AGI * 0.8).toFixed(1))),
+        maxStamina: Math.round(40 + RES * 12),                     // 5.800 RES -> 110 estamina
+        staminaRegen: Number((10 + RES * 1.8).toFixed(1)),
+        maxPlayerHp: Math.round(60 + VIT * 16),                    // 6.100 VIT -> 158 HP
+        hpRegen: Number((1.2 + VIT * 0.35).toFixed(1)),
+        isDebuffed: state.progression.penaltyActive
+      };
+    }
+
+    /***********************************************************
+     * 5. NAVEGAÇÃO ENTRE AS 5 ABAS
+     ***********************************************************/
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-cyan-500/20', active);
+        btn.classList.toggle('text-cyan-300', active);
+        btn.classList.toggle('border', active);
+        btn.classList.toggle('border-cyan-400/55', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      if (tabName === 'arena') setTimeout(resizeArenaCanvas, 35);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /***********************************************************
+     * 6. RENDERIZAÇÃO: HUD + ABA 1 (STATUS, IMC, PESO, ATRIBUTOS)
+     ***********************************************************/
+    function getImcCategory(imc) {
+      if (imc < 18.5) return 'Abaixo do peso';
+      if (imc < 25) return 'Peso normal';
+      if (imc < 30) return 'Sobrepeso';
+      if (imc < 35) return 'Obesidade I';
+      if (imc < 40) return 'Obesidade II';
+      return 'Obesidade III';
+    }
+
+    function renderHudAndStatus() {
+      const rank = getRankByLevel(state.progression.level);
+      const xpNeed = getXpForLevel(state.progression.level);
+      const xpPct = Math.min(100, Math.round((state.progression.xp / xpNeed) * 100));
+      const isPen = state.progression.penaltyActive;
+
+      document.body.classList.toggle('penalty-mode', isPen);
+      document.getElementById('global-penalty-alert').classList.toggle('hidden', !isPen);
+      document.getElementById('hud-penalty-pill').classList.toggle('hidden', !isPen);
+
+      // HUD
+      const badge = document.getElementById('hud-rank-badge');
+      badge.className = `w-10 h-10 rounded-xl border-2 bg-cyan-500/15 flex flex-col items-center justify-center shrink-0 ${rank.border} ${rank.text}`;
+      document.getElementById('hud-rank-letter').textContent = rank.id;
+      document.getElementById('hud-name').textContent = state.hunter.name;
+      document.getElementById('hud-level').textContent = `NV.${state.progression.level}`;
+      document.getElementById('hud-xp-bar').style.width = `${xpPct}%`;
+      document.getElementById('hud-xp-text').textContent = `${state.progression.xp}/${xpNeed} XP`;
+      document.getElementById('hud-streak-pill').textContent = `🔥 ${state.progression.streak}d`;
+      document.getElementById('sound-toggle-btn').textContent = state.settings.soundEnabled ? '🔊' : '🔇';
+
+      const ptsPill = document.getElementById('hud-points-pill');
+      ptsPill.classList.toggle('hidden', state.progression.statPoints <= 0);
+      document.getElementById('hud-points-num').textContent = state.progression.statPoints;
+
+      // Resumo Status
+      document.getElementById('status-title-pill').textContent = `Título: ${rank.title}`;
+      document.getElementById('status-rank-lvl').textContent = `RANK ${rank.id} • NV.${state.progression.level}`;
+      document.getElementById('status-streak').textContent = `🔥 ${state.progression.streak} dias`;
+      document.getElementById('status-quests').textContent = state.progression.totalQuestsCompleted;
+      document.getElementById('status-gold').textContent = `🪙 ${state.arena.gold}`;
+      document.getElementById('status-points-count').textContent = state.progression.statPoints;
+
+      // Biometria & IMC
+      const { height, startWeight, currentWeight, lowestWeight, targetWeight, weightHistory } = state.hunter;
+      const imc = currentWeight / (height * height);
+      document.getElementById('bio-weight').textContent = `${currentWeight.toFixed(1)} kg`;
+      document.getElementById('bio-height').textContent = `${height.toFixed(2)} m`;
+      document.getElementById('bio-imc').textContent = imc.toFixed(1);
+      document.getElementById('bio-imc-label').textContent = getImcCategory(imc);
+      document.getElementById('bio-goal').textContent = `${targetWeight.toFixed(1)} kg`;
+      document.getElementById('bio-record-badge').textContent = `Menor peso: ${lowestWeight.toFixed(1)} kg`;
+
+      const totalToLose = startWeight - targetWeight;
+      let pct = 0;
+      if (Math.abs(totalToLose) > 0.05) pct = Math.max(0, Math.min(100, Math.round(((startWeight - currentWeight) / totalToLose) * 100)));
+      else if (currentWeight <= targetWeight) pct = 100;
+
+      const rem = currentWeight - targetWeight;
+      document.getElementById('w-diff-label').textContent = rem > 0.05 ? `Faltam ${rem.toFixed(1)} kg para a meta` : '🎉 Meta alcançada!';
+      document.getElementById('w-pct').textContent = `${pct}%`;
+      document.getElementById('w-bar').style.width = `${pct}%`;
+
+      renderWeightChart(weightHistory);
+
+      document.getElementById('weight-history-list').innerHTML = [...weightHistory].reverse().slice(0, 6).map((h, i) => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-900/70 border border-cyan-500/15">
+          <span class="text-slate-400 font-rajdhani">${h.date.split('-').reverse().join('/')}</span>
+          <span class="font-orbitron font-bold ${i === 0 ? 'text-cyan-300' : 'text-slate-200'}">${Number(h.weight).toFixed(1)} kg</span>
+        </div>`).join('');
+
+      // Atributos Decimais Realistas
+      const eff = getEffectiveStats();
+      const attrMeta = [
+        { key: 'FOR', icon: '💪', name: 'Força (FOR)', bio: 'Força relativa de membros e core', arena: `Dano Tap: ${eff.tapDamage}`, color: 'from-rose-500 to-orange-400' },
+        { key: 'AGI', icon: '⚡', name: 'Agilidade (AGI)', bio: 'Mobilidade e aceleração corporal', arena: `Limite: ${eff.maxCps}/s • Crít: ${eff.critChance}%`, color: 'from-cyan-400 to-sky-500' },
+        { key: 'RES', icon: '🛡️', name: 'Resistência (RES)', bio: 'Capacidade aeróbica e fôlego', arena: `Estamina Tap: ${eff.maxStamina} (+${eff.staminaRegen}/s)`, color: 'from-purple-500 to-indigo-400' },
+        { key: 'VIT', icon: '❤️', name: 'Vitalidade (VIT)', bio: 'Saúde metabólica e recuperação', arena: `HP Arena: ${eff.maxPlayerHp} (+${eff.hpRegen}/s)`, color: 'from-emerald-400 to-teal-500' }
+      ];
+
+      const canAdd = state.progression.statPoints > 0;
+      const buildStatCard = (a) => {
+        const base = state.progression.stats[a.key];
+        const nextInt = Math.floor(base) + 1;
+        const fracPct = Math.round((base - Math.floor(base)) * 100);
+        const effVal = eff[a.key];
+        const valHtml = eff.isDebuffed
+          ? `<span class="text-red-400">${fmt3(effVal)}</span> <span class="text-[10px] text-slate-500 line-through">${fmt3(base)}</span>`
+          : `<span class="text-cyan-300">${fmt3(base)}</span>`;
+
+        return `
+          <div class="rounded-xl bg-slate-900/80 border border-cyan-500/20 p-3 flex items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-rajdhani font-bold text-sm text-white">${a.icon} ${a.name}</span>
+                <span class="font-orbitron font-bold text-sm tabular-nums">${valHtml}</span>
+              </div>
+              <p class="text-[11px] font-rajdhani text-slate-400 leading-tight mt-0.5">${a.bio} • <span class="text-cyan-200">${a.arena}</span></p>
+              <div class="flex items-center gap-2 mt-1.5">
+                <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${a.color}" style="width: ${fracPct}%"></div>
+                </div>
+                <span class="text-[10px] font-rajdhani text-slate-400 whitespace-nowrap">Próx: ${nextInt}.000</span>
+              </div>
+            </div>
+            <button onclick="allocateStat('${a.key}')" ${canAdd ? '' : 'disabled'} title="Gastar 1 ponto (+0.050)"
+              class="px-2.5 h-9 rounded-lg font-orbitron font-bold text-[10px] flex items-center justify-center shrink-0 transition ${canAdd ? 'sys-btn text-white' : 'bg-slate-800/60 text-slate-600 border border-slate-700 cursor-not-allowed'}">
+              +0.050
+            </button>
+          </div>`;
+      };
+
+      document.getElementById('status-attributes-list').innerHTML = attrMeta.map(buildStatCard).join('');
+      document.getElementById('arena-quick-stats').innerHTML = attrMeta.map(buildStatCard).join('');
+      document.getElementById('arena-points-count').textContent = state.progression.statPoints;
+    }
+
+    function renderWeightChart(history) {
+      const el = document.getElementById('weight-chart-container');
+      const data = history.slice(-10);
+      if (data.length < 2) {
+        el.innerHTML = `<div class="h-full flex items-center justify-center text-[11px] text-slate-500 font-rajdhani">Registre uma segunda pesagem para desenhar sua curva de evolução.</div>`;
+        return;
+      }
+      const weights = data.map(d => Number(d.weight));
+      const minW = Math.min(...weights) - 0.5;
+      const maxW = Math.max(...weights) + 0.5;
+      const span = Math.max(1, maxW - minW);
+      const pts = data.map((d, i) => {
+        const x = 10 + (i / (data.length - 1)) * 280;
+        const y = 65 - ((Number(d.weight) - minW) / span) * 52;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      el.innerHTML = `
+        <svg viewBox="0 0 300 75" class="w-full h-full overflow-visible">
+          <polyline fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+          ${data.map((d, i) => {
+            const x = 10 + (i / (data.length - 1)) * 280;
+            const y = 65 - ((Number(d.weight) - minW) / span) * 52;
+            return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#a855f7" stroke="#00e5ff" stroke-width="1.5" />`;
+          }).join('')}
+        </svg>`;
+    }
+
+    // Registrar novo peso + bônus passivo de perda de peso
+    function handleLogWeight(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-weight-input');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 30 || val > 300) return;
+
+      const today = getTodayStr();
+      state.hunter.currentWeight = val;
+      const idx = state.hunter.weightHistory.findIndex(h => h.date === today);
+      if (idx >= 0) state.hunter.weightHistory[idx].weight = val;
+      else state.hunter.weightHistory.push({ date: today, weight: val });
+
+      input.value = '';
+
+      // Se bateu um novo recorde de menor peso, concede bônus passivo proporcional!
+      if (val < state.hunter.lowestWeight) {
+        const kgLost = round3(state.hunter.lowestWeight - val);
+        state.hunter.lowestWeight = val;
+        const passiveBonus = {
+          AGI: round3(kgLost * 0.080),
+          VIT: round3(kgLost * 0.060),
+          RES: round3(kgLost * 0.040)
+        };
+        grantDecimalStats(passiveBonus, `[BÔNUS DE PERDA DE PESO: -${kgLost.toFixed(1)} KG]`);
+        addXP(Math.max(15, Math.round(kgLost * 30)), `Novo recorde: ${val.toFixed(1)} kg!`);
+      } else {
+        saveState();
+        playSound('click');
+        showToast('[PESO REGISTRADO]', `Peso atualizado para ${val.toFixed(1)} kg.`, 'cyan');
+        renderAll();
+      }
+    }
+
+    /***********************************************************
+     * 7. ABA 2: MISSÃO DIÁRIA, TIMER E MODAL DE EXECUÇÃO
+     ***********************************************************/
+    function getScaledQuests() {
+      const rank = getRankByLevel(state.progression.level);
+      return DAILY_QUESTS.map(q => {
+        if (q.id === 'water') return { ...q, target: q.baseTarget };
+        const raw = q.baseTarget * rank.mult;
+        const target = q.unit === 'min' ? Math.min(45, Math.round(raw)) : Math.ceil(raw / 5) * 5;
+        return { ...q, target };
+      });
+    }
+
+    function renderMissionsTab() {
+      const rank = getRankByLevel(state.progression.level);
+      document.getElementById('mission-rank-scale').textContent = `Escala: Rank ${rank.id} (${rank.mult}x)`;
+
+      const quests = getScaledQuests();
+      let totalPct = 0;
+      let allDone = true;
+
+      document.getElementById('daily-exercises-list').innerHTML = quests.map(q => {
+        const cur = state.daily.progress[q.id] || 0;
+        const done = cur >= q.target;
+        if (!done) allDone = false;
+        const pct = Math.min(100, Math.round((cur / q.target) * 100));
+        totalPct += pct;
+        const hasVid = Boolean(state.customVideoLinks[q.id]);
+        const rewardsText = formatRewardsString(q.rewards);
+
+        return `
+          <div class="sys-card rounded-2xl p-4 ${done ? 'border-emerald-400/60' : ''}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span>${done ? '✅' : '💠'}</span>
+                  <h3 class="font-orbitron font-bold text-sm sm:text-base ${done ? 'text-emerald-300 line-through' : 'text-white'}">${q.name}</h3>
+                  <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-rajdhani font-bold text-xs">+${q.xp} XP</span>
+                </div>
+                <p class="text-[11px] font-rajdhani font-bold text-emerald-300/95 mt-1">${rewardsText}</p>
+                <div class="mt-2.5">
+                  <div class="flex justify-between text-xs font-rajdhani font-bold mb-1">
+                    <span class="text-slate-400">${q.muscles}</span>
+                    <span class="${done ? 'text-emerald-300' : 'text-cyan-300'}">${cur} / ${q.target} ${q.unit}</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-900 border border-cyan-500/25 overflow-hidden">
+                    <div class="h-full transition-all duration-300 ${done ? 'bg-emerald-400' : 'bg-gradient-to-r from-sky-500 to-cyan-300'}" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                <div class="flex gap-1.5 flex-1 sm:flex-none">
+                  ${!done ? `
+                    <button onclick="incQuest('${q.id}', ${q.stepBtn}, ${q.target})" class="flex-1 sm:flex-none px-3 py-2 rounded-xl sys-btn font-rajdhani font-bold text-xs text-white">+${q.stepBtn}</button>
+                    <button onclick="incQuest('${q.id}', ${q.target}, ${q.target})" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 font-rajdhani font-bold text-xs text-emerald-200">✓ Concluir</button>
+                  ` : `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 font-orbitron font-bold text-[10px] text-emerald-300 uppercase">Concluído</span>`}
+                </div>
+                <button onclick="openExerciseModal('${q.id}')" class="px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/35 font-rajdhani font-bold text-xs text-cyan-200 hover:bg-cyan-500/15">
+                  🎥 Ver Execução ${hasVid ? '(Vídeo)' : ''}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const overall = Math.round(totalPct / quests.length);
+      document.getElementById('daily-overall-pct').textContent = `${overall}%`;
+      document.getElementById('daily-overall-bar').style.width = `${overall}%`;
+
+      const btn = document.getElementById('claim-daily-reward-btn');
+      const txt = document.getElementById('reward-status-text');
+      if (state.daily.rewardClaimed) {
+        btn.disabled = true; btn.textContent = '✅ Recompensa Diária Resgatada';
+        txt.textContent = 'Missão diária selada! Sua ofensiva está protegida hoje.';
+      } else if (allDone) {
+        btn.disabled = false; btn.textContent = '🎁 Resgatar Recompensa Diária (+150 XP & Ofensiva)';
+        txt.textContent = 'Todas as tarefas concluídas! Resgate seu XP bônus e aumente sua Ofensiva.';
+      } else {
+        btn.disabled = true; btn.textContent = '🎁 Resgatar Recompensa Diária (+150 XP & Ofensiva)';
+        txt.textContent = 'Conclua 100% das missões acima para receber +150 XP bônus e evitar a Zona de Penalidade.';
+      }
+    }
+
+    function incQuest(id, add, target) {
+      const prev = state.daily.progress[id] || 0;
+      if (prev >= target) return;
+      const next = Math.min(target, prev + add);
+      state.daily.progress[id] = next;
+      saveState();
+
+      if (next >= target) {
+        const q = DAILY_QUESTS.find(x => x.id === id);
+        if (q) {
+          grantDecimalStats(q.rewards, `[${q.name.toUpperCase()} CONCLUÍDA]`);
+          addXP(q.xp, '');
+        }
+      } else {
+        playSound('click');
+        renderMissionsTab();
+      }
+    }
+
+    function claimDailyReward() {
+      if (state.daily.rewardClaimed) return;
+      state.daily.rewardClaimed = true;
+      state.progression.streak += 1;
+      state.progression.totalQuestsCompleted += 1;
+      saveState();
+      addXP(150, `Missão Diária Completa! Ofensiva: ${state.progression.streak} dias`);
+    }
+
+    // Timer Integrado
+    let timerSeconds = 30, timerInitial = 30, timerInterval = null;
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = `${String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:${String(timerSeconds % 60).padStart(2, '0')}`;
+    }
+    function setTimerPreset(sec, label) {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerInitial = sec; timerSeconds = sec;
+      document.getElementById('timer-mode-label').textContent = `Modo: ${label} Regressivo`;
+      document.getElementById('timer-start-btn').textContent = '▶ Iniciar';
+      updateTimerUI(); playSound('click');
+    }
+    function applyCustomTimer() {
+      const val = parseInt(document.getElementById('custom-timer-sec').value, 10);
+      if (isNaN(val) || val < 5) return;
+      setTimerPreset(val, `${val}s Custom`);
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = '▶ Iniciar'; return; }
+      playSound('click'); btn.textContent = '⏸ Pausar';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--; updateTimerUI();
+          if (timerSeconds === 0) {
+            clearInterval(timerInterval); timerInterval = null; btn.textContent = '▶ Iniciar';
+            playSound('alarm'); showToast('[TIMER CONCLUÍDO]', 'Tempo esgotado! Próxima série!', 'cyan');
+          }
+        }
+      }, 1000);
+    }
+    function resetTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerSeconds = timerInitial; document.getElementById('timer-start-btn').textContent = '▶ Iniciar'; updateTimerUI();
+    }
+    function updateDailyCountdown() {
+      const now = new Date(); const end = new Date(now); end.setHours(23, 59, 59, 999);
+      const d = Math.max(0, Math.floor((end - now) / 1000));
+      document.getElementById('daily-countdown').textContent = `${String(Math.floor(d / 3600)).padStart(2, '0')}:${String(Math.floor((d % 3600) / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`;
+    }
+
+    // Modal de Execução (SVG Animado + YouTube)
+    function getExerciseSVG(id) {
+      const svgs = {
+        pushups: `<svg viewBox="0 0 160 120" class="w-full h-full"><line x1="15" y1="102" x2="145" y2="102" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/><g class="anim-pushup"><circle cx="122" cy="46" r="9" fill="none" stroke="#00e5ff" stroke-width="3"/><line x1="113" y1="52" x2="36" y2="86" stroke="#00e5ff" stroke-width="4.5" stroke-linecap="round"/><path d="M104 56 L108 76 L104 98" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" class="anim-muscle"/><line x1="36" y1="86" x2="28" y2="100" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/></g></svg>`,
+        squats: `<svg viewBox="0 0 160 120" class="w-full h-full"><line x1="20" y1="108" x2="140" y2="108" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/><g class="anim-squat"><circle cx="80" cy="24" r="10" fill="none" stroke="#00e5ff" stroke-width="3"/><line x1="80" y1="34" x2="72" y2="68" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/><line x1="78" y1="42" x2="112" y2="42" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round"/><path d="M72 68 L98 80 L94 104" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" class="anim-muscle"/><path d="M72 68 L62 84 L66 104" fill="none" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/></g></svg>`,
+        plank: `<svg viewBox="0 0 160 120" class="w-full h-full"><line x1="15" y1="98" x2="145" y2="98" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/><circle cx="126" cy="64" r="8.5" fill="none" stroke="#00e5ff" stroke-width="3"/><line x1="117" y1="68" x2="32" y2="78" stroke="#00e5ff" stroke-width="4.5" stroke-linecap="round"/><line x1="65" y1="74" x2="98" y2="70" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" class="anim-muscle"/><path d="M110 70 L108 94 L124 94" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><line x1="32" y1="78" x2="28" y2="95" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/></svg>`,
+        jacks: `<svg viewBox="0 0 160 120" class="w-full h-full"><line x1="25" y1="110" x2="135" y2="110" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/><g class="anim-jump"><circle cx="80" cy="28" r="9" fill="none" stroke="#00e5ff" stroke-width="3"/><line x1="80" y1="37" x2="80" y2="72" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/><path d="M80 44 L48 22 M80 44 L112 22" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" class="anim-muscle"/><path d="M80 72 L56 102 M80 72 L104 102" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/></g></svg>`,
+        cardio: `<svg viewBox="0 0 160 120" class="w-full h-full"><line x1="15" y1="108" x2="145" y2="108" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/><g class="anim-jump"><circle cx="88" cy="24" r="9" fill="none" stroke="#00e5ff" stroke-width="3"/><line x1="85" y1="33" x2="75" y2="68" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/><path d="M82 42 L105 52 M82 42 L58 55" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round"/><path d="M75 68 L98 86 L92 105" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" class="anim-muscle"/><path d="M75 68 L54 88 L42 98" fill="none" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/></g></svg>`,
+        water: `<svg viewBox="0 0 160 120" class="w-full h-full"><path d="M80 18 C80 18 48 56 48 78 A32 32 0 0 0 112 78 C112 56 80 18 80 18 Z" fill="rgba(0,229,255,0.2)" stroke="#00e5ff" stroke-width="3.5" class="anim-muscle"/><text x="80" y="84" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Orbitron" font-weight="bold">3L</text></svg>`
+      };
+      return svgs[id] || svgs.squats;
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function openExerciseModal(id) {
+      const q = getScaledQuests().find(x => x.id === id);
+      if (!q) return;
+      activeModalExId = id;
+      document.getElementById('modal-ex-title').textContent = `${q.name} (${q.target} ${q.unit})`;
+      document.getElementById('modal-ex-svg').innerHTML = getExerciseSVG(q.id);
+      document.getElementById('modal-ex-muscles').textContent = `${q.muscles} • ${formatRewardsString(q.rewards)}`;
+      document.getElementById('modal-ex-steps').innerHTML = q.steps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('modal-ex-tip').textContent = q.tip;
+      document.getElementById('modal-ex-yt-search').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(q.ytQuery)}`;
+      const saved = state.customVideoLinks[q.id] || '';
+      document.getElementById('modal-ex-video-input').value = saved;
+      updateModalIframe(saved);
+      document.getElementById('exercise-modal').classList.remove('hidden');
+      playSound('click');
+    }
+
+    function updateModalIframe(url) {
+      const ytId = extractYoutubeId(url);
+      const wrap = document.getElementById('modal-ex-iframe-wrap');
+      const iframe = document.getElementById('modal-ex-iframe');
+      if (ytId) { iframe.src = `https://www.youtube.com/embed/${ytId}`; wrap.classList.remove('hidden'); }
+      else { iframe.src = ''; wrap.classList.add('hidden'); }
+    }
+
+    function saveCustomVideoUrl(e) {
+      e.preventDefault();
+      if (!activeModalExId) return;
+      const url = document.getElementById('modal-ex-video-input').value.trim();
+      if (url && !extractYoutubeId(url)) { showToast('[LINK INVÁLIDO]', 'Cole um link válido do YouTube.', 'red'); return; }
+      state.customVideoLinks[activeModalExId] = url;
+      saveState(); updateModalIframe(url); renderMissionsTab();
+      showToast('[VÍDEO SALVO]', url ? 'Vídeo embutido com sucesso!' : 'Vídeo removido.', 'cyan');
+    }
+
+    /***********************************************************
+     * 8. ABA 3: MASMORRAS HIIT & PENALIDADE
+     ***********************************************************/
+    let penSeconds = 240, penTimerInt = null, penJacks = 0;
+
+    function renderDungeonsTab() {
+      const isPen = state.progression.penaltyActive;
+      document.getElementById('dungeons-lock-badge').classList.toggle('hidden', !isPen);
+
+      document.getElementById('dungeons-grid').innerHTML = DUNGEONS.map(d => {
+        const clears = state.dungeonsCompleted[d.id] || 0;
+        return `
+          <div class="rounded-2xl border p-4 flex flex-col justify-between ${d.style} ${isPen ? 'opacity-50' : ''}">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded font-orbitron text-[10px] font-bold uppercase ${d.tagStyle}">${d.tag}</span>
+              <h3 class="font-orbitron font-bold text-sm text-white mt-2">${d.title}</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">${d.desc}</p>
+              <p class="text-[11px] font-rajdhani font-bold text-emerald-300 mt-2">${formatRewardsString(d.rewards)}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+              <div class="text-xs font-rajdhani">
+                <p class="font-bold text-amber-300">+${d.xp} XP</p>
+                <p class="text-slate-400">Concluída: ${clears}x</p>
+              </div>
+              <button onclick="openDungeonModal('${d.id}')" ${isPen ? 'disabled' : ''}
+                class="px-3.5 py-2 rounded-xl font-rajdhani font-bold text-xs uppercase text-white ${isPen ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'sys-btn'}">
+                ${isPen ? '🔒 Bloqueada' : 'Entrar ⚔️'}
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openDungeonModal(id) {
+      if (state.progression.penaltyActive) return;
+      const d = DUNGEONS.find(x => x.id === id);
+      if (!d) return;
+      activeDungeonId = id;
+      document.getElementById('dg-modal-tag').textContent = d.tag;
+      document.getElementById('dg-modal-title').textContent = d.title;
+      document.getElementById('dg-modal-desc').textContent = d.desc;
+      document.getElementById('dg-modal-rewards').textContent = `Recompensas: +${d.xp} XP | ${formatRewardsString(d.rewards)}`;
+      document.getElementById('dg-modal-steps').innerHTML = d.steps.map(s => `
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-cyan-500/25 cursor-pointer">
+          <input type="checkbox" class="dg-cb w-5 h-5 accent-cyan-400" onchange="checkDungeonReady()" />
+          <span class="text-xs sm:text-sm font-rajdhani font-semibold text-slate-100">${s}</span>
+        </label>`).join('');
+      const btn = document.getElementById('dg-complete-btn');
+      btn.disabled = true; btn.textContent = `⚔️ Concluir Masmorra (+${d.xp} XP)`;
+      document.getElementById('dungeon-modal').classList.remove('hidden');
+      playSound('click');
+    }
+
+    function checkDungeonReady() {
+      document.getElementById('dg-complete-btn').disabled = ![...document.querySelectorAll('.dg-cb')].every(c => c.checked);
+    }
+
+    function completeActiveDungeon() {
+      const d = DUNGEONS.find(x => x.id === activeDungeonId);
+      if (!d) return;
+      state.dungeonsCompleted[d.id] = (state.dungeonsCompleted[d.id] || 0) + 1;
+      closeModal('dungeon-modal');
+      grantDecimalStats(d.rewards, `[MASMORRA: ${d.title.toUpperCase()}]`);
+      addXP(d.xp, '');
+    }
+
+    // Penalidade
+    function triggerTestPenalty() {
+      state.progression.penaltyActive = true;
+      saveState(); playSound('alert');
+      showToast('[ZONA DE PENALIDADE]', 'Debuff -30% na Arena ativado e Masmorras bloqueadas!', 'red');
+      renderAll();
+    }
+    function openPenaltyModal() {
+      updatePenaltyModalUI();
+      document.getElementById('penalty-modal').classList.remove('hidden');
+    }
+    function updatePenaltyModalUI() {
+      document.getElementById('pen-timer-display').textContent = `${String(Math.floor(penSeconds / 60)).padStart(2, '0')}:${String(penSeconds % 60).padStart(2, '0')}`;
+      document.getElementById('pen-jacks-count').textContent = penJacks;
+      document.getElementById('clear-penalty-btn').disabled = !(penSeconds <= 0 || penJacks >= 100);
+    }
+    function togglePenaltyTimer() {
+      const btn = document.getElementById('pen-timer-btn');
+      if (penTimerInt) { clearInterval(penTimerInt); penTimerInt = null; btn.textContent = '▶ Retomar'; return; }
+      playSound('click'); btn.textContent = '⏸ Pausar';
+      penTimerInt = setInterval(() => {
+        if (penSeconds > 0) {
+          penSeconds--; updatePenaltyModalUI();
+          if (penSeconds === 0) { clearInterval(penTimerInt); penTimerInt = null; btn.textContent = '✅ Concluído'; playSound('levelup'); }
+        }
+      }, 1000);
+    }
+    function addPenaltyJacks(n) {
+      penJacks = Math.min(100, penJacks + n);
+      playSound('click'); updatePenaltyModalUI();
+    }
+    function clearPenaltyStatus() {
+      if (!(penSeconds <= 0 || penJacks >= 100)) return;
+      state.progression.penaltyActive = false;
+      penSeconds = 240; penJacks = 0;
+      if (penTimerInt) { clearInterval(penTimerInt); penTimerInt = null; }
+      closeModal('penalty-modal');
+      grantDecimalStats({ RES: 0.010, VIT: 0.005 }, '[PENALIDADE SUPERADA]');
+      addXP(50, '');
+    }
+
+    /***********************************************************
+     * 9. ABA 4: ARENA BOLA DE FOGO (TAP RPG)
+     ***********************************************************/
+    const arenaCanvas = document.getElementById('fireball-canvas');
+    const actx = arenaCanvas.getContext('2d');
+
+    let stamina = 110, isExhausted = false, playerHp = 158;
+    let tapTimestamps = [], enemyAtkTimer = 4.0, enemyAtkCooldown = 4.0;
+    let projectiles = [], enemyBolts = [], particles = [], floatTexts = [];
+    let shakeTime = 0, enemyFlash = 0, playerFlash = 0, agiWarningTimer = 0;
+    let lastTime = performance.now();
+
+    function getCurrentMonster() {
+      return ARENA_MONSTERS[(state.arena.wave - 1) % ARENA_MONSTERS.length];
+    }
+
+    function spawnArenaWave(wave) {
+      const m = ARENA_MONSTERS[(wave - 1) % ARENA_MONSTERS.length];
+      const maxHp = Math.round(95 * Math.pow(1.26, wave - 1) * (m.boss ? 2.5 : 1));
+      state.arena.enemyMaxHp = maxHp;
+      state.arena.enemyHp = maxHp;
+      enemyAtkCooldown = m.boss ? 3.0 : 4.2;
+      enemyAtkTimer = enemyAtkCooldown;
+      saveState();
+      renderArenaHUD();
+    }
+
+    function getFireballStyle(forVal) {
+      if (forVal >= 22) return { label: '🖤 Chama das Sombras', core: '#e9d5ff', mid: '#7c3aed', glow: '#4c1d95', size: 16 };
+      if (forVal >= 15) return { label: '🟣 Chama Violeta', core: '#f3e8ff', mid: '#a855f7', glow: '#7c3aed', size: 14 };
+      if (forVal >= 10) return { label: '🔵 Chama Ciano', core: '#e0f2fe', mid: '#00e5ff', glow: '#0284c7', size: 12 };
+      return { label: '🔥 Chama Laranja', core: '#fef08a', mid: '#f97316', glow: '#ef4444', size: 10 };
+    }
+
+    function handleArenaTap(e) {
+      e.preventDefault();
+      const eff = getEffectiveStats();
+      const now = performance.now();
+
+      // 1. Checa RES (Exaustão de Estamina)
+      if (isExhausted) {
+        playSound('cap');
+        return;
+      }
+
+      // 2. Checa AGI (Limite de Velocidade de Taps/seg)
+      tapTimestamps = tapTimestamps.filter(t => now - t < 1000);
+      const minGap = 1000 / eff.maxCps;
+      const lastTap = tapTimestamps[tapTimestamps.length - 1] || 0;
+      if (tapTimestamps.length >= Math.ceil(eff.maxCps) || (now - lastTap < minGap && tapTimestamps.length > 0)) {
+        agiWarningTimer = 0.75;
+        playSound('cap');
+        floatTexts.push({ x: arenaCanvas.width / 2, y: arenaCanvas.height - 92, text: `LIMITE DE AGI (${eff.maxCps}/s)!`, color: '#00e5ff', size: 12, life: 0.7 });
+        return;
+      }
+      tapTimestamps.push(now);
+
+      // 3. Consome Estamina (RES)
+      stamina = Math.max(0, stamina - 13);
+      if (stamina <= 0) {
+        isExhausted = true;
+        playSound('alert');
+      }
+
+      // 4. Dano (FOR) e Crítico (AGI)
+      const isCrit = (Math.random() * 100) < eff.critChance;
+      const dmg = Math.round(eff.tapDamage * (isCrit ? 2.0 : 1.0));
+      const fStyle = getFireballStyle(eff.FOR);
+
+      projectiles.push({
+        x: arenaCanvas.width / 2, y: arenaCanvas.height - 52,
+        tx: arenaCanvas.width / 2 + (Math.random() - 0.5) * 28, ty: 74,
+        progress: 0, dmg, isCrit, radius: isCrit ? fStyle.size + 3 : fStyle.size
+      });
+      playSound(isCrit ? 'crit' : 'fire');
+    }
+
+    arenaCanvas.addEventListener('pointerdown', handleArenaTap);
+
+    function applyDamageToEnemy(dmg, isCrit, x, y) {
+      state.arena.enemyHp -= dmg;
+      enemyFlash = 0.12;
+      if (isCrit) shakeTime = 0.14;
+
+      const fStyle = getFireballStyle(getEffectiveStats().FOR);
+      floatTexts.push({ x: x + (Math.random() - 0.5) * 30, y: y - 10, text: isCrit ? `CRIT ${dmg}!` : `${dmg}`, color: isCrit ? '#fbbf24' : '#ffffff', size: isCrit ? 20 : 15, life: 0.7 });
+
+      for (let i = 0; i < (isCrit ? 12 : 6); i++) {
+        const a = Math.random() * Math.PI * 2; const spd = 50 + Math.random() * 125;
+        particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 2 + Math.random() * 3, color: i % 2 === 0 ? fStyle.mid : fStyle.core, life: 0.4 });
+      }
+
+      if (state.arena.enemyHp <= 0) {
+        const m = getCurrentMonster();
+        const goldGain = Math.round((12 + state.arena.wave * 5) * (m.boss ? 3 : 1));
+        const xpGain = m.boss ? 45 : 15;
+        state.arena.gold += goldGain;
+        state.arena.wave += 1;
+        playSound('levelup');
+        addXP(xpGain, `${m.name} derrotado! (+${goldGain} Ouro)`);
+        spawnArenaWave(state.arena.wave);
+      } else {
+        renderArenaHUD();
+      }
+    }
+
+    function renderArenaHUD() {
+      const eff = getEffectiveStats();
+      const m = getCurrentMonster();
+      const fStyle = getFireballStyle(eff.FOR);
+
+      document.getElementById('arena-wave-badge').textContent = m.boss ? `👑 BOSS • ONDA ${state.arena.wave}` : `ONDA ${state.arena.wave}`;
+      document.getElementById('arena-fire-tier').textContent = `${fStyle.label} (${eff.tapDamage} Dano)`;
+      document.getElementById('arena-gold').textContent = state.arena.gold.toLocaleString('pt-BR');
+      document.getElementById('arena-enemy-name').textContent = m.name;
+
+      const hpPct = Math.max(0, Math.min(100, (state.arena.enemyHp / state.arena.enemyMaxHp) * 100));
+      document.getElementById('arena-enemy-hp-bar').style.width = `${hpPct}%`;
+      document.getElementById('arena-enemy-hp-text').textContent = `${Math.max(0, state.arena.enemyHp)} / ${state.arena.enemyMaxHp} HP`;
+    }
+
+    function resizeArenaCanvas() {
+      const wrap = document.getElementById('arena-canvas-wrap');
+      if (!wrap || wrap.clientWidth === 0) return;
+      arenaCanvas.width = wrap.clientWidth;
+      arenaCanvas.height = wrap.clientHeight;
+    }
+    window.addEventListener('resize', resizeArenaCanvas);
+
+    function arenaLoop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      const eff = getEffectiveStats();
+
+      stamina = Math.min(eff.maxStamina, stamina + eff.staminaRegen * dt);
+      if (isExhausted && stamina >= eff.maxStamina * 0.35) isExhausted = false;
+      playerHp = Math.min(eff.maxPlayerHp, playerHp + eff.hpRegen * dt);
+
+      if (currentTab === 'arena') {
+        enemyAtkTimer -= dt;
+        document.getElementById('arena-enemy-atk-bar').style.width = `${Math.max(0, Math.min(100, ((enemyAtkCooldown - enemyAtkTimer) / enemyAtkCooldown) * 100))}%`;
+        document.getElementById('arena-enemy-atk-label').textContent = `Golpe em: ${Math.max(0, enemyAtkTimer).toFixed(1)}s`;
+
+        if (enemyAtkTimer <= 0) {
+          enemyAtkTimer = enemyAtkCooldown;
+          const m = getCurrentMonster();
+          const dmg = Math.round((10 + state.arena.wave * 3) * (m.boss ? 1.5 : 1));
+          enemyBolts.push({ x: arenaCanvas.width / 2, y: 76, tx: arenaCanvas.width / 2, ty: arenaCanvas.height - 52, progress: 0, dmg });
+        }
+
+        document.getElementById('arena-player-hp-bar').style.width = `${Math.max(0, Math.min(100, (playerHp / eff.maxPlayerHp) * 100))}%`;
+        document.getElementById('arena-player-hp-text').textContent = `${Math.round(playerHp)}/${eff.maxPlayerHp}`;
+
+        const stamPct = Math.max(0, Math.min(100, (stamina / eff.maxStamina) * 100));
+        const stamBar = document.getElementById('arena-stamina-bar');
+        stamBar.style.width = `${stamPct}%`;
+        stamBar.className = `h-full transition-all duration-75 ${isExhausted ? 'bg-red-500 animate-pulse' : 'bg-gradient-to-r from-purple-500 via-cyan-400 to-sky-300'}`;
+        document.getElementById('arena-stamina-text').textContent = isExhausted ? 'EXAUSTO!' : `${Math.round(stamPct)}%`;
+
+        tapTimestamps = tapTimestamps.filter(t => now - t < 1000);
+        const curCps = tapTimestamps.length;
+        document.getElementById('arena-cps-bar').style.width = `${Math.min(100, (curCps / eff.maxCps) * 100)}%`;
+        document.getElementById('arena-cps-text').textContent = `${curCps.toFixed(1)} / ${eff.maxCps}/s`;
+
+        const overlay = document.getElementById('arena-overlay-badge');
+        if (isExhausted) {
+          overlay.textContent = '🥵 SUPER-AQUECIDO! SUBA RES PARA MAIS TEMPO DE TAP';
+          overlay.className = 'absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full font-orbitron font-bold text-[10px] uppercase pointer-events-none bg-red-600/90 text-white border border-red-300';
+        } else if (agiWarningTimer > 0) {
+          agiWarningTimer -= dt;
+          overlay.textContent = `⚡ LIMITE DE AGI (${eff.maxCps} TAPS/S)! TREINE PARA SUBIR AGI`;
+          overlay.className = 'absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full font-orbitron font-bold text-[10px] uppercase pointer-events-none bg-cyan-600/90 text-white border border-cyan-200';
+        } else {
+          overlay.classList.add('hidden');
+        }
+
+        drawArenaCanvas(dt, now, eff);
+      }
+      requestAnimationFrame(arenaLoop);
+    }
+
+    function drawArenaCanvas(dt, now, eff) {
+      const w = arenaCanvas.width, h = arenaCanvas.height;
+      if (w === 0 || h === 0) return;
+      actx.save();
+      if (shakeTime > 0) { shakeTime -= dt; actx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8); }
+
+      actx.fillStyle = '#040914';
+      actx.fillRect(0, 0, w, h);
+      actx.strokeStyle = 'rgba(0, 229, 255, 0.05)';
+      actx.lineWidth = 1;
+      for (let x = 0; x < w; x += 36) { actx.beginPath(); actx.moveTo(x, 0); actx.lineTo(x, h); actx.stroke(); }
+      for (let y = 0; y < h; y += 36) { actx.beginPath(); actx.moveTo(0, y); actx.lineTo(w, y); actx.stroke(); }
+
+      // Monstro
+      const m = getCurrentMonster();
+      const ex = w / 2, ey = 74 + Math.sin(now / 260) * 5;
+      const er = m.boss ? 36 : 26;
+      actx.save();
+      actx.translate(ex, ey);
+      if (enemyFlash > 0) { enemyFlash -= dt; actx.scale(1.12, 0.9); }
+      const eGrad = actx.createRadialGradient(0, 0, 4, 0, 0, er * 1.6);
+      eGrad.addColorStop(0, m.color + 'aa'); eGrad.addColorStop(1, 'transparent');
+      actx.fillStyle = eGrad; actx.beginPath(); actx.arc(0, 0, er * 1.6, 0, Math.PI * 2); actx.fill();
+      actx.fillStyle = enemyFlash > 0 ? '#ffffff' : '#0f172a';
+      actx.strokeStyle = m.color; actx.lineWidth = 3.5;
+      actx.beginPath(); actx.moveTo(0, -er); actx.lineTo(er, 0); actx.lineTo(0, er); actx.lineTo(-er, 0); actx.closePath();
+      actx.fill(); actx.stroke();
+      actx.fillStyle = m.eye;
+      actx.beginPath(); actx.arc(-8, -4, 4, 0, Math.PI * 2); actx.arc(8, -4, 4, 0, Math.PI * 2); actx.fill();
+      actx.restore();
+
+      // Bola de Fogo na Base
+      const fStyle = getFireballStyle(eff.FOR);
+      const fx = w / 2, fy = h - 54;
+      const pulse = (isExhausted ? 15 : 23) + Math.sin(now / 120) * 3;
+      const fGrad = actx.createRadialGradient(fx, fy, 4, fx, fy, pulse * 1.9);
+      fGrad.addColorStop(0, playerFlash > 0 ? '#ef4444' : fStyle.core);
+      fGrad.addColorStop(0.45, isExhausted ? '#475569' : fStyle.mid);
+      fGrad.addColorStop(1, 'transparent');
+      if (playerFlash > 0) playerFlash -= dt;
+      actx.fillStyle = fGrad; actx.beginPath(); actx.arc(fx, fy, pulse * 1.9, 0, Math.PI * 2); actx.fill();
+      actx.fillStyle = isExhausted ? '#94a3b8' : fStyle.core;
+      actx.beginPath(); actx.arc(fx, fy, pulse * 0.5, 0, Math.PI * 2); actx.fill();
+
+      // Projéteis
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i]; p.progress += dt * 5.2;
+        const cx = p.x + (p.tx - p.x) * p.progress, cy = p.y + (p.ty - p.y) * p.progress;
+        actx.fillStyle = p.isCrit ? '#fbbf24' : fStyle.mid;
+        actx.beginPath(); actx.arc(cx, cy, p.radius, 0, Math.PI * 2); actx.fill();
+        actx.fillStyle = fStyle.core;
+        actx.beginPath(); actx.arc(cx, cy, p.radius * 0.45, 0, Math.PI * 2); actx.fill();
+        if (p.progress >= 1) { applyDamageToEnemy(p.dmg, p.isCrit, p.tx, p.ty); projectiles.splice(i, 1); }
+      }
+
+      // Contra-ataques do Monstro
+      for (let i = enemyBolts.length - 1; i >= 0; i--) {
+        const b = enemyBolts[i]; b.progress += dt * 2.4;
+        const cx = b.x + (b.tx - b.x) * b.progress, cy = b.y + (b.ty - b.y) * b.progress;
+        actx.fillStyle = '#ef4444'; actx.beginPath(); actx.arc(cx, cy, 8.5, 0, Math.PI * 2); actx.fill();
+        if (b.progress >= 1) {
+          playerHp -= b.dmg; playerFlash = 0.2; shakeTime = 0.12;
+          floatTexts.push({ x: fx, y: fy - 24, text: `-${b.dmg} HP`, color: '#ef4444', size: 15, life: 0.7 });
+          if (playerHp <= 0) {
+            playerHp = eff.maxPlayerHp; stamina = eff.maxStamina; isExhausted = false;
+            state.arena.enemyHp = state.arena.enemyMaxHp;
+            playSound('alert');
+            showToast('[CAÇADOR DERRUBADO!]', 'Seu HP zerou! Evolua VIT nos treinos para aguentar o Boss.', 'red');
+            renderArenaHUD();
+          }
+          enemyBolts.splice(i, 1);
+        }
+      }
+
+      // Partículas e textos flutuantes
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        actx.globalAlpha = Math.max(0, pt.life); actx.fillStyle = pt.color;
+        actx.beginPath(); actx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); actx.fill();
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      actx.globalAlpha = 1;
+
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i]; ft.y -= 42 * dt; ft.life -= dt;
+        actx.globalAlpha = Math.max(0, ft.life);
+        actx.font = `900 ${ft.size}px Orbitron, sans-serif`; actx.textAlign = 'center'; actx.fillStyle = ft.color;
+        actx.fillText(ft.text, ft.x, ft.y);
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+      }
+      actx.globalAlpha = 1;
+      actx.restore();
+    }
+
+    /***********************************************************
+     * 10. ABA 5: ALARMES & ROTINA (+ EXPORTAÇÃO .ICS)
+     ***********************************************************/
+    let firedAlarmsMap = {}; // Evita disparar 2x no mesmo minuto
+    let snoozedAlarms = [];  // { name, triggerAtMs }
+    let activeRingingAlarm = null;
+
+    function initDayPills() {
+      document.querySelectorAll('#new-alarm-days .day-pill').forEach(btn => {
+        styleDayPill(btn, btn.classList.contains('active-day'));
+        btn.addEventListener('click', () => {
+          btn.classList.toggle('active-day');
+          styleDayPill(btn, btn.classList.contains('active-day'));
+        });
+      });
+    }
+
+    function styleDayPill(btn, active) {
+      if (active) {
+        btn.classList.add('bg-cyan-500/25', 'border-cyan-400', 'text-cyan-200');
+        btn.classList.remove('bg-slate-900', 'border-slate-700', 'text-slate-500');
+      } else {
+        btn.classList.remove('bg-cyan-500/25', 'border-cyan-400', 'text-cyan-200');
+        btn.classList.add('bg-slate-900', 'border-slate-700', 'text-slate-500');
+      }
+    }
+
+    function renderAlarmsTab() {
+      // Status botão de permissão
+      const permBtn = document.getElementById('btn-notif-perm');
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          permBtn.textContent = '✅ Notificações Ativas';
+        } else if (Notification.permission === 'denied') {
+          permBtn.textContent = '🔕 Notificações Bloqueadas';
+        }
+      } else {
+        permBtn.textContent = '🔕 Navegador sem Notificações';
+      }
+
+      const container = document.getElementById('alarms-list');
+      if (!state.alarms.length) {
+        container.innerHTML = `<div class="sys-card rounded-2xl p-5 text-center text-sm font-rajdhani text-slate-400">Nenhum alarme programado. Adicione um horário acima!</div>`;
+        return;
+      }
+
+      container.innerHTML = state.alarms.map(a => {
+        const daysStr = [1, 2, 3, 4, 5, 6, 0].filter(d => a.days.includes(d)).map(d => DAY_LABELS[d]).join(' • ') || 'Todos os dias';
+        return `
+          <div class="sys-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${a.enabled ? '' : 'opacity-60'}">
+            <div class="flex items-center gap-3.5">
+              <div class="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-cyan-500/40 text-center shrink-0">
+                <p class="font-orbitron font-black text-xl text-cyan-300 tabular-nums">${a.time}</p>
+              </div>
+              <div>
+                <h4 class="font-orbitron font-bold text-sm text-white">${a.name}</h4>
+                <p class="text-xs font-rajdhani text-purple-200 mt-0.5">${daysStr}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportAlarmICS('${a.id}')" class="px-3 py-2 rounded-xl bg-purple-500/20 border border-purple-400/50 font-rajdhani font-bold text-xs uppercase text-purple-200 hover:bg-purple-500/30">
+                📅 Exportar Agenda (.ics)
+              </button>
+              <button onclick="toggleAlarm('${a.id}')" class="px-3.5 py-2 rounded-xl font-rajdhani font-bold text-xs uppercase border transition ${a.enabled ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                ${a.enabled ? 'ON' : 'OFF'}
+              </button>
+              <button onclick="deleteAlarm('${a.id}')" class="px-3 py-2 rounded-xl bg-red-500/15 border border-red-500/45 font-rajdhani font-bold text-xs uppercase text-red-200 hover:bg-red-500/30">
+                🗑️
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function handleAddAlarm(e) {
+      e.preventDefault();
+      const name = document.getElementById('alarm-name-input').value.trim();
+      const time = document.getElementById('alarm-time-input').value;
+      const days = [...document.querySelectorAll('#new-alarm-days .day-pill.active-day')].map(b => parseInt(b.dataset.day, 10));
+      if (!name || !time) return;
+      if (days.length === 0) {
+        showToast('[SELECIONE OS DIAS]', 'Escolha pelo menos um dia da semana para o alarme.', 'red');
+        return;
+      }
+      state.alarms.push({ id: 'alm_' + Date.now(), name, time, days, enabled: true });
+      state.alarms.sort((a, b) => a.time.localeCompare(b.time));
+      saveState();
+      document.getElementById('alarm-name-input').value = '';
+      renderAlarmsTab();
+      playSound('click');
+      showToast('[ALARME SALVO]', `${time} — ${name} agendado!`, 'cyan');
+    }
+
+    function toggleAlarm(id) {
+      const a = state.alarms.find(x => x.id === id);
+      if (!a) return;
+      a.enabled = !a.enabled;
+      saveState();
+      playSound('click');
+      renderAlarmsTab();
+    }
+
+    function deleteAlarm(id) {
+      state.alarms = state.alarms.filter(x => x.id !== id);
+      saveState();
+      playSound('click');
+      renderAlarmsTab();
+      showToast('[ALARME REMOVIDO]', 'Horário excluído da sua rotina.', 'cyan');
+    }
+
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('[AVISO]', 'Este navegador não suporta notificações. Use Exportar Agenda (.ics).', 'red');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        renderAlarmsTab();
+        if (perm === 'granted') {
+          showToast('[NOTIFICAÇÕES ATIVADAS]', 'O Sistema agora pode enviar alertas pelo navegador!', 'green');
+        } else {
+          showToast('[PERMISSÃO NEGADA]', 'Ative nas configurações do navegador ou exporte .ics para a Agenda.', 'red');
+        }
+      });
+    }
+
+    function triggerAlarmModal(alarmObj) {
+      activeRingingAlarm = alarmObj;
+      document.getElementById('ring-alarm-title').textContent = alarmObj.name;
+      document.getElementById('ring-alarm-time').textContent = alarmObj.time;
+      document.getElementById('alarm-ring-modal').classList.remove('hidden');
+
+      playSound('alarm');
+      if (alarmLoopInterval) clearInterval(alarmLoopInterval);
+      alarmLoopInterval = setInterval(() => playSound('alarm'), 1800);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('O SISTEMA — Hora da Atividade!', {
+            body: `${alarmObj.time} — ${alarmObj.name}. Entre agora para evoluir seus atributos!`
+          });
+        } catch (e) {}
+      }
+    }
+
+    function stopAlarmAudio() {
+      if (alarmLoopInterval) { clearInterval(alarmLoopInterval); alarmLoopInterval = null; }
+      document.getElementById('alarm-ring-modal').classList.add('hidden');
+    }
+
+    function dismissAlarmAndStart() {
+      stopAlarmAudio();
+      activeRingingAlarm = null;
+      switchTab('missions');
+    }
+
+    function snoozeActiveAlarm() {
+      stopAlarmAudio();
+      if (activeRingingAlarm) {
+        snoozedAlarms.push({ name: `${activeRingingAlarm.name} (Soneca)`, time: activeRingingAlarm.time, triggerAtMs: Date.now() + 5 * 60 * 1000 });
+        showToast('[SONECA ATIVADA]', 'O alarme tocará novamente em 5 minutos.', 'cyan');
+      }
+      activeRingingAlarm = null;
+    }
+
+    function testAlarmTrigger() {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      triggerAlarmModal({ name: 'Teste do Alarme do Sistema', time: hhmm });
+    }
+
+    function checkAlarmsClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const hhmm = `${hh}:${mm}`;
+      const clockEl = document.getElementById('alarm-live-clock');
+      if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
+
+      const day = now.getDay();
+      const minuteKey = `${getTodayStr()}_${hhmm}`;
+
+      // Checa alarmes regulares
+      for (const a of state.alarms) {
+        if (!a.enabled) continue;
+        if (a.time === hhmm && a.days.includes(day)) {
+          const fireId = `${a.id}_${minuteKey}`;
+          if (!firedAlarmsMap[fireId]) {
+            firedAlarmsMap[fireId] = true;
+            triggerAlarmModal(a);
+          }
+        }
+      }
+
+      // Checa sonecas
+      const nowMs = Date.now();
+      for (let i = snoozedAlarms.length - 1; i >= 0; i--) {
+        if (nowMs >= snoozedAlarms[i].triggerAtMs) {
+          const s = snoozedAlarms.splice(i, 1)[0];
+          triggerAlarmModal(s);
+        }
+      }
+    }
+
+    // Exportar Alarme para Calendário/Agenda do Celular (.ics)
+    function exportAlarmICS(id) {
+      const a = state.alarms.find(x => x.id === id);
+      if (!a) return;
+      const [h, m] = a.time.split(':');
+      const now = new Date();
+      const dtStart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}T${h}${m}00`;
+      const endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(h, 10), parseInt(m, 10) + 30);
+      const dtEnd = `${endDate.getFullYear()}${String(endDate.getMonth() + 1).padStart(2, '0')}${String(endDate.getDate()).padStart(2, '0')}T${String(endDate.getHours()).padStart(2, '0')}${String(endDate.getMinutes()).padStart(2, '0')}00`;
+      const byDay = a.days.map(d => DAY_ICS[d]).join(',') || 'MO,TU,WE,TH,FR,SA,SU';
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//O Sistema Solo Leveling Fitness//PT-BR',
+        'BEGIN:VEVENT',
+        `UID:${a.id}@osistema.local`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `RRULE:FREQ=WEEKLY;BYDAY=${byDay}`,
+        `SUMMARY:⚔️ O SISTEMA: ${a.name}`,
+        'DESCRIPTION:Hora de cumprir sua missão no aplicativo O SISTEMA e evoluir seus atributos decimais!',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:O SISTEMA: ${a.name}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `alarme_${a.time.replace(':', 'h')}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('[AGENDA EXPORTADA]', 'Abra o arquivo .ics baixado para salvar no Calendário do celular!', 'cyan');
+    }
+
+    /***********************************************************
+     * 11. MODAIS DE PERFIL, BACKUP & RESET
+     ***********************************************************/
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'exercise-modal') document.getElementById('modal-ex-iframe').src = '';
+    }
+
+    function openEditProfileModal() {
+      document.getElementById('edit-hunter-name').value = state.hunter.name;
+      document.getElementById('edit-height').value = state.hunter.height;
+      document.getElementById('edit-w-start').value = state.hunter.startWeight;
+      document.getElementById('edit-w-current').value = state.hunter.currentWeight;
+      document.getElementById('edit-w-target').value = state.hunter.targetWeight;
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      state.hunter.name = document.getElementById('edit-hunter-name').value.trim() || 'Caçador';
+      state.hunter.height = parseFloat(document.getElementById('edit-height').value) || 1.73;
+      state.hunter.startWeight = parseFloat(document.getElementById('edit-w-start').value) || 108.0;
+      state.hunter.currentWeight = parseFloat(document.getElementById('edit-w-current').value) || 108.0;
+      state.hunter.targetWeight = parseFloat(document.getElementById('edit-w-target').value) || 80.0;
+      if (state.hunter.currentWeight < state.hunter.lowestWeight) {
+        state.hunter.lowestWeight = state.hunter.currentWeight;
+      }
+      saveState(); closeModal('profile-modal'); renderAll();
+      showToast('[PERFIL ATUALIZADO]', 'Dados biométricos salvos com sucesso!', 'cyan');
+    }
+
+    function exportBackupFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `sistema_backup_${getTodayStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast('[BACKUP EXPORTADO]', 'Arquivo .JSON baixado!', 'cyan');
+    }
+
+    function copyBackupToClipboard() {
+      const temp = document.createElement('textarea');
+      temp.value = JSON.stringify(state);
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('[COPIADO]', 'JSON copiado para a área de transferência!', 'cyan');
+      } catch (e) {
+        showToast('[AVISO]', 'Use o botão Exportar JSON.', 'red');
+      }
+      temp.remove();
+    }
+
+    function importBackupFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.hunter || !parsed.progression) throw new Error();
+          state = { ...createDefaultState(), ...parsed };
+          saveState(); renderAll();
+          showToast('[BACKUP RESTAURADO]', 'Seu progresso foi carregado!', 'gold');
+        } catch (err) { showToast('[ERRO]', 'Arquivo JSON inválido.', 'red'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-confirm-input').value = '';
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function confirmHardReset() {
+      if (document.getElementById('reset-confirm-input').value.trim().toUpperCase() !== 'RESETAR') {
+        showToast('[AVISO]', 'Digite exatamente RESETAR para apagar.', 'red'); return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      saveState(); closeModal('reset-modal'); renderAll();
+      showToast('[SISTEMA REINICIADO]', 'Um novo despertar começou no Nível 1.', 'cyan');
+    }
+
+    /***********************************************************
+     * 12. INICIALIZAÇÃO
+     ***********************************************************/
+    function renderAll() {
+      renderHudAndStatus();
+      renderMissionsTab();
+      renderDungeonsTab();
+      renderArenaHUD();
+      renderAlarmsTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkDayRollover();
+      initDayPills();
+      const eff = getEffectiveStats();
+      stamina = eff.maxStamina;
+      playerHp = eff.maxPlayerHp;
+      renderAll();
+      switchTab('status');
+      updateDailyCountdown();
+      checkAlarmsClock();
+      setInterval(() => {
+        updateDailyCountdown();
+        checkAlarmsClock();
+      }, 1000);
+      setInterval(saveState, 6000);
+      requestAnimationFrame(arenaLoop);
+    });
+  </script>
+</body>
+</html>
